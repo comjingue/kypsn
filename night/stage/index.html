@@ -123,6 +123,39 @@
   .juke button { font: inherit; cursor: pointer; border: .12cqw solid #2C3866; background: #0B1228; color: var(--ink); border-radius: .35cqw; height: 2cqw; min-width: 2cqw; padding: 0 .4cqw; font-size: .95cqw; font-weight: 900; display: flex; align-items: center; justify-content: center; }
   .juke button.play { background: var(--gold); color: #1A1406; border-color: var(--gold); min-width: 2.6cqw; }
   .juke .vol { font-size: .75cqw; color: #9AA6CC; min-width: 2.4cqw; text-align: center; }
+  /* 주제 테이블 · 명찰 · 구루 */
+  .tsign { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: .8cqw; font-weight: 900; color: #1A1406; background: #E2B857; border-radius: .3cqw; padding: .05cqw .35cqw; pointer-events: none; box-shadow: 0 .12cqw 0 rgba(0,0,0,.35); }
+  .plate { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-size: .56cqw; font-weight: 700; color: #3A2A12; background: rgba(242,236,222,.88); border: .08cqw solid #C8A45A; border-radius: .2cqw; padding: 0 .25cqw; pointer-events: none; opacity: .85; }
+  .plate.g { background: #FFF1C9; border-color: #E2B857; color: #6A4A10; }
+  .plate.g::before { content: "♛ "; color: #B8912A; }
+  .agent.guru .nm { background: #E2B857; color: #1A1406; }
+  .agent.guru .nm::before { content: "♛ "; }
+  .net { position: absolute; inset: 0; background: rgba(5,7,15,.9); z-index: 1050; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqw; padding: 2cqw; }
+  .net .hd { text-align: center; }
+  .net .hd .px { color: var(--gold); font-size: 1.1cqw; }
+  .net .hd h2 { font-size: 3cqw; margin: .8cqw 0 .4cqw; font-weight: 900; }
+  .net .hd p { font-size: 1.4cqw; color: #C9D3F0; margin: 0; }
+  .net .cols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1cqw; width: 100%; }
+  .net .tc { background: rgba(14,22,48,.96); border: .2cqw solid #2C3866; border-radius: .8cqw; padding: 1cqw .8cqw; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5cqw; }
+  .net .tc .no { font-family: "Press Start 2P", monospace; font-size: .8cqw; color: var(--gold); }
+  .net .tc .th { font-size: 1.7cqw; font-weight: 900; line-height: 1.2; word-break: keep-all; }
+  .net .tc .gs { display: flex; flex-direction: column; gap: .6cqw; align-items: center; margin-top: .3cqw; }
+  .net .tc .gu { display: flex; flex-direction: column; align-items: center; }
+  .net .tc .gu canvas { width: 4.8cqw; height: 6cqw; image-rendering: pixelated; }
+  .net .tc .gu.away canvas { opacity: .35; }
+  .net .tc .gn { font-size: 1.35cqw; font-weight: 900; color: var(--gold); margin-top: .2cqw; }
+  .net .tc .gt { font-size: .85cqw; color: #C9D3F0; line-height: 1.3; word-break: keep-all; }
+  .net .tc .ms { margin-top: auto; padding-top: .6cqw; border-top: .1cqw solid #2C3866; width: 100%; font-size: .8cqw; color: #9AA6CC; line-height: 1.5; word-break: keep-all; }
+  .net .tc .ms b { color: #DCE4FF; font-weight: 700; }
+  .net .ft { font-size: 1.2cqw; color: #9AA6CC; }
+  .seatp { position: absolute; right: 2cqw; top: 2cqw; width: 34cqw; background: rgba(8,12,28,.96); border: .15cqw solid var(--gold); border-radius: .8cqw; padding: 1.2cqw; z-index: 1060; }
+  .seatp b { font-size: 1.1cqw; color: var(--gold); }
+  .seatp p { font-size: .78cqw; color: #B7C0E0; line-height: 1.5; margin: .4cqw 0 .6cqw; }
+  .seatp textarea { width: 100%; height: 16cqw; font: inherit; font-size: .8cqw; line-height: 1.5; background: #0E1533; color: var(--ink); border: .1cqw solid #2C3866; border-radius: .4cqw; padding: .5cqw; resize: none; }
+  .seatp .row { display: flex; gap: .4cqw; margin-top: .5cqw; }
+  .seatp button { font: inherit; font-size: .8cqw; font-weight: 700; color: var(--ink); background: #1C2550; border: 0; border-radius: 1cqw; padding: .35cqw .8cqw; cursor: pointer; }
+  .seatp button[data-s=apply] { background: var(--gold); color: #1A1406; }
+  .seatp .st { font-size: .78cqw; color: var(--gold); margin-top: .5cqw; line-height: 1.5; }
   .hidden { display: none !important; }
 </style>
 </head>
@@ -227,23 +260,29 @@
   const elev = mk("div", "abs elev"); place(elev, 337, 23, 30, 41); elev.innerHTML = '<div class="d l"></div><div class="d r"></div>';
   const board = mk("div", "abs welcome-board"); place(board, 314, 79, 18, 14); board.innerHTML = "WELCOME<br>KYPSN";
 
-  // 원탁 6개 (좌석 6개씩)
-  const TABLES = [[62, 112], [152, 112], [242, 112], [62, 170], [152, 170], [242, 170]];
-  TABLES.forEach(([cx, cy]) => {
-    const c = mk("canvas", "abs table"); c.width = 48; c.height = 20; place(c, cx - 24, cy - 8, 48, 20); c.style.zIndex = 100 + cy + 8;
+  // 주제 원탁 5개 (좌석 8개씩): 위 3개, 아래 2개 (대표 지시 11/29)
+  const THEMES0 = CFG.tableThemes || ["창업·의료기기", "연구·학위", "산업·커리어", "투자", "정책"];
+  const TABLES = [[62, 112], [152, 112], [242, 112], [107, 170], [197, 170]];
+  const tsigns = [];
+  TABLES.forEach(([cx, cy], i) => {
+    const c = mk("canvas", "abs table"); c.width = 60; c.height = 22; place(c, cx - 30, cy - 9, 60, 22); c.style.zIndex = 100 + cy + 8;
     const x = c.getContext("2d");
-    x.fillStyle = "rgba(0,0,0,.35)"; x.beginPath(); x.ellipse(24, 13, 23, 7, 0, 0, 7); x.fill();
-    x.fillStyle = "#D9D2C2"; x.beginPath(); x.ellipse(24, 10, 22, 7, 0, 0, 7); x.fill();
-    x.fillStyle = "#C9C0AE"; x.fillRect(2, 10, 44, 4); x.beginPath(); x.ellipse(24, 14, 22, 5, 0, 0, Math.PI); x.fill();
-    x.fillStyle = "#F2EDE2"; x.beginPath(); x.ellipse(24, 9, 21, 6, 0, 0, 7); x.fill();
-    x.fillStyle = "#E2B857"; x.fillRect(23, 6, 2, 3); x.fillStyle = "#FFF3C4"; x.fillRect(23, 5, 2, 1);
-    [[12, 9], [34, 9], [24, 12]].forEach(([gx, gy]) => { x.fillStyle = "#BFD6F0"; x.fillRect(gx, gy, 1, 2); });
+    x.fillStyle = "rgba(0,0,0,.35)"; x.beginPath(); x.ellipse(30, 14, 29, 7, 0, 0, 7); x.fill();
+    x.fillStyle = "#D9D2C2"; x.beginPath(); x.ellipse(30, 11, 28, 7, 0, 0, 7); x.fill();
+    x.fillStyle = "#C9C0AE"; x.fillRect(2, 11, 56, 4); x.beginPath(); x.ellipse(30, 15, 28, 5, 0, 0, Math.PI); x.fill();
+    x.fillStyle = "#F2EDE2"; x.beginPath(); x.ellipse(30, 10, 27, 6, 0, 0, 7); x.fill();
+    [[14, 10], [46, 10], [30, 13], [22, 8], [38, 8]].forEach(([gx, gy]) => { x.fillStyle = "#BFD6F0"; x.fillRect(gx, gy, 1, 2); });
+    // 팻말: 윗줄은 앞줄 발밑, 아랫줄은 조작 막대에 가리지 않게 테이블 바깥 옆
+    const s = mk("div", "tsign"); const low = cy > 150;
+    s.style.left = pct(low ? cx + (cx < W / 2 - 40 ? -46 : 46) : cx, W); s.style.top = pct(low ? cy + 12 : cy + 32, H); s.style.zIndex = 100 + cy + 40; tsigns.push(s);
   });
-  // 좌석: 뒤줄(탁자 뒤) 3 + 앞줄 3, 탁자 사이로 고르게 채움
-  const SLOT = [[0, -1], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]];
+  // 좌석: 테이블마다 뒤줄 4 + 앞줄 4. 채우는 순서 = 뒤줄 가운데 2 → 앞줄 가운데 2 → 뒤줄 양끝 → 앞줄 양끝 (구루가 먼저 = 뒤줄 가운데)
+  const ORDER = [[-7, -1], [7, -1], [-7, 1], [7, 1], [-21, -1], [21, -1], [-21, 1], [21, 1]];
+  const TSEATS = TABLES.map(([cx, cy], ti) => ORDER.map(([dx, side], j) => ({ x: cx + dx, y: side < 0 ? cy + 3 : cy + 27, side, table: ti, slot: j })));
   const SEATS = [];
-  SLOT.forEach(([dx, side]) => TABLES.forEach(([cx, cy]) => SEATS.push({ x: cx + dx * 15, y: side < 0 ? cy + 3 : cy + 27, side })));
-  for (let row = 0; row < 5; row++) for (let col = 0; col < 2; col++) SEATS.push({ x: 296 + col * 18, y: 120 + row * 20, side: 1, stand: true });
+  ORDER.forEach((_, j) => TSEATS.forEach(ts => SEATS.push(ts[j])));   // 좌석표가 없을 때는 테이블마다 고르게
+  const STAND = [];
+  for (let row = 0; row < 5; row++) for (let col = 0; col < 2; col++) STAND.push({ x: 296 + col * 18, y: 120 + row * 20, side: 1, stand: true });
   const AISLES = [84, 141, 205];
   const DOOR = { x: 352, y: 64 };
 
@@ -261,6 +300,13 @@
   const queue = [];
 
   function seatFor() { const s = SEATS[seatN] || { x: 20 + Math.random() * 280, y: 196 + Math.random() * 12, side: 1, stand: true }; seatN++; return s; }
+  // 좌석표 자리(있으면) → 없으면 빈자리(좌석표가 있으면 라운지, 없으면 테이블 순서대로)
+  function seatForPerson(p, taken) {
+    const s = planSeatOf(p.name); if (s) return s;
+    taken = taken || new Set([...people.values()].filter(q => q !== p && q.seat).map(q => q.seat));
+    const pool = planOn() ? STAND.concat(SEATS.filter(x => !x.planned)) : SEATS.concat(STAND);
+    return pool.find(x => !taken.has(x) && !x.planned) || { x: 20 + Math.random() * 280, y: 196 + Math.random() * 12, side: 1, stand: true };
+  }
 
   function makeAgent(p) {
     const el = mk("div", "agent"); const c = mk("canvas", "", el); c.width = 16; c.height = 20;
@@ -283,7 +329,7 @@
 
   function addPerson(e, animate) {
     const p = { cid: e.cid, name: e.name || "손님", ts: e.ts }; FIELDS.forEach(k => p[k] = e[k] || "");
-    people.set(p.cid, p); p.seat = seatFor(); makeAgent(p);
+    people.set(p.cid, p); p.seat = seatForPerson(p); makeAgent(p); markGuru(p);
     if (mod.done[p.cid]) p.el.classList.add("done");
     if (mod.hidden[p.cid]) p.el.classList.add("hidden");
     if (animate) { p.el.style.visibility = "hidden"; setPos(p, DOOR.x, DOOR.y); queue.push(p); }
@@ -335,6 +381,125 @@
     requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
+
+  // ── 좌석표: 주제 테이블·명찰·구루 (대표 지시 11/29) ─────────────
+  // 명단은 공개 코드에 두지 않고 무대 PC 브라우저에만 저장한다. 넣는 법: 좌석표(T) 판에 붙여넣기, 또는 #seats=<base64> 링크를 한 번 열기
+  // 형식: 한 줄에 한 테이블 — "1 창업·의료기기: *김윤명(前 에어스메디컬 공동창업자), 이진규, ..."  (* = 구루, 괄호 = 화면에 보일 직함)
+  const SEAT_KEY = DEMO ? "kypsn-night-seats-demo" : "kypsn-night-seats";
+  const normN = s => String(s || "").replace(/\s+/g, "").toLowerCase();
+  let plan = null, planMap = new Map();
+  function parsePlan(text) {
+    const themes = THEMES0.slice(), tables = TABLES.map(() => []);
+    String(text || "").split(/\r?\n/).forEach(line => {
+      const m = line.match(/^\s*(\d)\s*[.)번]?\s*([^:：]*)[:：](.*)$/); if (!m) return;
+      const i = +m[1] - 1; if (i < 0 || i >= TABLES.length) return;
+      if (m[2].trim()) themes[i] = m[2].trim();
+      m[3].split(/[,，、]/).forEach(raw => {
+        let s = raw.trim(); if (!s) return;
+        const guru = s[0] === "*" || s[0] === "♛"; if (guru) s = s.slice(1).trim();
+        const t = s.match(/^([^(（]+)[(（]([^)）]*)[)）]?\s*$/);
+        const name = (t ? t[1] : s).trim(), title = t ? t[2].trim() : "";
+        if (name) tables[i].push({ name, guru, title });
+      });
+    });
+    return { themes, tables };
+  }
+  function planText(pl) { return pl.tables.map((ts, i) => (i + 1) + " " + pl.themes[i] + ": " + ts.map(it => (it.guru ? "*" : "") + it.name + (it.title ? "(" + it.title + ")" : "")).join(", ")).join("\n"); }
+  const planOn = () => !!(plan && plan.tables.some(t => t.length));
+  const planSeatOf = name => planMap.get(normN(name)) || null;
+  function buildPlan() {
+    planMap = new Map(); TSEATS.flat().concat(STAND).forEach(s => { s.planned = null; });
+    let standI = STAND.length - 1;
+    if (plan) plan.tables.forEach((ts, i) => ts.forEach((it, j) => {
+      const s = j < TSEATS[i].length ? TSEATS[i][j] : STAND[standI--]; if (!s) return;
+      s.planned = Object.assign({ table: i }, it); planMap.set(normN(it.name), s);
+    }));
+    tsigns.forEach((el, i) => { el.textContent = (i + 1) + " " + ((plan && plan.themes[i]) || THEMES0[i]); });
+  }
+  function loadPlan() {
+    let txt = null;
+    const h = location.hash.match(/seats=([^&]+)/);
+    if (h) { try { txt = new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(h[1]).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))); localStorage.setItem(SEAT_KEY, txt); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
+    if (txt == null) { try { txt = localStorage.getItem(SEAT_KEY); } catch (e) {} }
+    plan = txt ? parsePlan(txt) : null; buildPlan();
+    return !!h;
+  }
+  function markGuru(p) { const s = planSeatOf(p.name); p.guru = !!(s && s.planned && s.planned.guru); if (p.el) p.el.classList.toggle("guru", p.guru); }
+  // 명찰: 좌석표에 있는데 아직 체크인 안 한 자리에 이름표를 세워 둔다
+  let plates = [];
+  function renderPlates() {
+    plates.forEach(el => el.remove()); plates = [];
+    if (!planOn()) return;
+    const here = new Set([...people.values()].map(p => normN(p.name)));
+    planMap.forEach((s, key) => {
+      if (here.has(key)) return;
+      const el = mk("div", "plate" + (s.planned.guru ? " g" : "")); el.textContent = s.planned.name;
+      el.style.left = pct(s.x, W); el.style.top = pct(s.y - (s.side < 0 ? 2 : 6), H); el.style.zIndex = 100 + Math.round(s.y); plates.push(el);
+    });
+  }
+  // 자리가 바뀐 사람은 통로를 따라 새 자리로 걸어간다
+  function aisleFor(s) { return s.stand ? 120 : (s.side < 0 ? AISLES[AISLES.findIndex(a => a > s.y) - 1] : AISLES.find(a => a > s.y)); }
+  function walkTo(p) {
+    if (p.el.style.visibility === "hidden") return;   // 아직 엘리베이터 대기 중이면 내릴 때 새 자리로 간다
+    const s = p.seat, tA = aisleFor(s) || 120, cA = AISLES.reduce((b, a) => Math.abs(a - p.y) < Math.abs(b - p.y) ? a : b, AISLES[0]);
+    const path = [[p.x, cA]];
+    if (cA !== tA) { const cor = p.x < 150 ? 16 : 288; path.push([cor, cA], [cor, tA]); }
+    path.push([s.x, tA], [s.x, s.y]); p.path = path; p.speed = 90; walkers.add(p);
+  }
+  function reassignAll(walk) {
+    const list = [...people.values()].sort((a, b) => String(a.ts || "").localeCompare(String(b.ts || "")));
+    const taken = new Set();
+    list.forEach(p => { const s = planSeatOf(p.name); if (s) { p.nseat = s; taken.add(s); } else p.nseat = null; });
+    list.forEach(p => { if (p.nseat) return; if (p.seat && !p.seat.planned && !taken.has(p.seat)) p.nseat = p.seat; else p.nseat = seatForPerson(p, taken); taken.add(p.nseat); });
+    list.forEach(p => { const moved = p.nseat !== p.seat; p.seat = p.nseat; delete p.nseat; markGuru(p); if (moved && walk) walkTo(p); else if (moved && !walkers.has(p) && p.el.style.visibility !== "hidden") setPos(p, p.seat.x, p.seat.y); });
+    renderPlates();
+  }
+  const imported = loadPlan();
+
+  // 좌석표 판 (T)
+  let seatP = null;
+  function toggleSeatPanel() {
+    if (seatP) { seatP.remove(); seatP = null; return; }
+    seatP = mk("div", "seatp");
+    seatP.innerHTML = '<b>좌석표 · 주제 테이블 5개</b><p>한 줄에 한 테이블. <b style="font-size:inherit">*</b>를 앞에 붙이면 구루, 괄호 안은 화면에 보일 직함입니다. 체크인 이름과 글자가 같으면(띄어쓰기 무시) 그 자리로 걸어갑니다. 이 PC 브라우저에만 저장됩니다.</p>' +
+      '<textarea spellcheck="false" placeholder="1 창업·의료기기: *홍길동(○○ 대표), 김철수, ..."></textarea><div class="row"><button data-s="apply">적용</button><button data-s="clear">지우기</button><button data-s="close">닫기 (T)</button></div><div class="st"></div>';
+    const ta = seatP.querySelector("textarea"); ta.value = plan ? planText(plan) : THEMES0.map((t, i) => (i + 1) + " " + t + ": ").join("\n");
+    seatP.addEventListener("click", e => e.stopPropagation());
+    seatP.querySelector("[data-s=apply]").onclick = () => { try { localStorage.setItem(SEAT_KEY, ta.value); } catch (e) {} plan = parsePlan(ta.value); buildPlan(); reassignAll(true); seatStat(); toast("좌석표 적용 · " + planMap.size + "명"); };
+    seatP.querySelector("[data-s=clear]").onclick = () => { try { localStorage.removeItem(SEAT_KEY); } catch (e) {} plan = null; buildPlan(); ta.value = THEMES0.map((t, i) => (i + 1) + " " + t + ": ").join("\n"); reassignAll(true); seatStat(); };
+    seatP.querySelector("[data-s=close]").onclick = toggleSeatPanel;
+    seatStat();
+  }
+  function seatStat() {
+    if (!seatP) return;
+    const ps = [...people.values()], here = new Set(ps.map(p => normN(p.name)));
+    const arrived = [...planMap.keys()].filter(k => here.has(k)).length;
+    const stray = ps.filter(p => !planSeatOf(p.name) && !mod.hidden[p.cid]).map(p => p.name);
+    seatP.querySelector(".st").textContent = "좌석표 " + planMap.size + "명 · 도착 " + arrived + "명" + (stray.length ? " · 좌석표에 없는 체크인(라운지): " + stray.join(", ") : "");
+  }
+
+  // 4부 '만나러 왔습니다' (N): 테이블별 구루를 한 화면에
+  let netEl = null;
+  function toggleNet() {
+    if (netEl) { netEl.remove(); netEl = null; return; }
+    netEl = mk("div", "net"); netEl.onclick = toggleNet;
+    const themes = (plan && plan.themes) || THEMES0;
+    const byName = new Map([...people.values()].map(p => [normN(p.name), p]));
+    const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    let cols = "";
+    TABLES.forEach((_, i) => {
+      const items = plan ? plan.tables[i] : [];
+      const gurus = items.filter(it => it.guru), rest = items.filter(it => !it.guru);
+      const gs = gurus.length ? gurus.map((g, k) => { const p = byName.get(normN(g.name)); return '<div class="gu' + (p ? "" : " away") + '"><canvas data-t="' + i + '" data-k="' + k + '"></canvas><div class="gn">' + esc(g.name) + '</div><div class="gt">' + esc(g.title || (p && p.role) || "") + "</div></div>"; }).join("") : '<div class="gt">구루 미정</div>';
+      const ms = rest.map(it => byName.has(normN(it.name)) ? "<b>" + esc(it.name) + "</b>" : esc(it.name)).join(" · ");
+      cols += '<div class="tc"><div class="no">TABLE ' + (i + 1) + '</div><div class="th">' + esc(themes[i]) + '</div><div class="gs">' + gs + '</div><div class="ms">' + (ms || "&nbsp;") + "</div></div>";
+    });
+    netEl.innerHTML = '<div class="hd"><div class="px">PART 4 · NETWORKING</div><h2>만나러 왔습니다</h2><p>테이블별 구루를 찾아가 이야기 나누세요 · 명함 · SNS · 링크드인을 나눠 주세요</p></div><div class="cols">' + cols + '</div><div class="ft">다른 테이블로 옮겨 다니셔도 좋습니다 · 20:50 단체 사진</div>';
+    netEl.querySelectorAll("canvas").forEach(c => {
+      const g = plan.tables[+c.dataset.t].filter(it => it.guru)[+c.dataset.k], p = byName.get(normN(g.name));
+      if (p) K.draw(c, keyOf(p.name, p.cid), 6, 0, K.look(p.pos, p.sex)); else K.draw(c, g.name + "|guru", 6, 0, { coat: false, shirt: "#2B2F45", tie: true });
+    });
+  }
 
   // ── 질문 ────────────────────────────────────────────────
   function addAsk(e) {
@@ -458,7 +623,7 @@
   const bar = mk("div", "bar");
   bar.innerHTML = '<span class="badge px">' + (DEMO ? "DEMO" : K.LIVE ? "LIVE" : "LOCAL") + '</span>' +
     '<button data-k="qr">체크인 QR (C)</button><button data-k="intro" class="on">소개 모드 (1)</button><button data-k="qa">질문 모드 (2)</button>' +
-    '<button data-k="rand">랜덤 뽑기 (R)</button><button data-k="music">재즈 (M)</button><button data-k="map">10년 뒤 지도 (G)</button><button data-k="fs">전체화면 (F)</button><span class="st"></span>';
+    '<button data-k="rand">랜덤 뽑기 (R)</button><button data-k="music">재즈 (M)</button><button data-k="seat">좌석표 (T)</button><button data-k="net">만나러 왔습니다 (N)</button><button data-k="map">10년 뒤 지도 (G)</button><button data-k="fs">전체화면 (F)</button><span class="st"></span>';
   const stat = bar.querySelector(".st");
   const juke = mk("div", "juke");
   juke.innerHTML = '<div class="eq"><i></i><i></i><i></i><i></i></div><div class="tt"><b>XMAS</b><b>JAZZ</b></div><button class="play" title="재생·정지 (M)">▶</button><button class="dn" title="소리 줄이기 ([)">−</button><div class="vol">50%</div><button class="up" title="소리 키우기 (])">+</button>';
@@ -485,14 +650,17 @@
     else if (k === "qa") { if (mode === "qa") { qf = (qf + 1) % FILTERS.length; clearSel(); renderQuestions(); updateLed(); } else setMode("qa"); }
     else if (k === "rand") { if (mode !== "intro") setMode("intro"); randomPick(); }
     else if (k === "music" && window.KJazz) { const on = KJazz.toggle(); jukeSync(); toast(on ? "🎄 크리스마스 재즈 켬" : "음악 끔"); }
+    else if (k === "seat") toggleSeatPanel();
+    else if (k === "net") toggleNet();
     else if (k === "map") location.href = "../map/" + (DEMO ? "?demo" : "");
     else if (k === "fs") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
   }
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") { if (qrEl) toggleQR(); else { stopRoll(); clearSel(); } }
+    if (e.target && /TEXTAREA|INPUT/.test(e.target.tagName)) { if (e.key === "Escape") e.target.blur(); return; }
+    if (e.key === "Escape") { if (netEl) toggleNet(); else if (seatP) toggleSeatPanel(); else if (qrEl) toggleQR(); else { stopRoll(); clearSel(); } }
     else if (e.key === "Enter") { e.preventDefault(); const b = card.querySelector('[data-a=done]'); if (b && !card.classList.contains("hidden")) b.click(); }
     else if ((e.key === "[" || e.key === "]") && window.KJazz) { jukeVol(e.key === "]" ? .1 : -.1); }
-    else ({ c: "qr", 1: "intro", 2: "qa", r: "rand", f: "fs", m: "music", g: "map" })[e.key.toLowerCase()] && act(({ c: "qr", 1: "intro", 2: "qa", r: "rand", f: "fs", m: "music", g: "map" })[e.key.toLowerCase()]);
+    else ({ c: "qr", 1: "intro", 2: "qa", r: "rand", f: "fs", m: "music", g: "map", t: "seat", n: "net" })[e.key.toLowerCase()] && act(({ c: "qr", 1: "intro", 2: "qa", r: "rand", f: "fs", m: "music", g: "map", t: "seat", n: "net" })[e.key.toLowerCase()]);
   });
   let hideT; document.addEventListener("mousemove", () => { bar.classList.add("show"); clearTimeout(hideT); hideT = setTimeout(() => bar.classList.remove("show"), 2500); });
 
@@ -516,6 +684,7 @@
     });
     if (newAsk && !first && mode === "qa") toast("💬 새 질문이 올라왔어요");
     if (!first) edited.forEach(p => { if (p.el.style.visibility === "hidden" || mod.hidden[p.cid]) return; toast("✏️ " + p.name + " 님이 체크인 카드를 고쳤어요"); p.el.classList.remove("pop"); void p.el.offsetWidth; p.el.classList.add("pop"); setTimeout(() => p.el.classList.remove("pop"), 800); if (selected === p) select(p); });
+    reassignAll(!first); seatStat();
     first = false; runQueue(); renderQuestions(); updateLed();
   }
 
@@ -530,6 +699,10 @@
     const POS = ["전공의", "전문의·교수", "의대생", "전공의", "전임의", "산업계·창업", "대학원생", "전문의·교수"], INT = ["연구, AI·디지털", "의료기기, 창업", "창업, 투자·금융", "AI·디지털", "연구, 의료기기", "창업, 산업계", "신약·바이오, 연구", "정책·제도"], FUT = ["창업가", "연구하는 임상의", "아직 탐색 중", "교수", "창업가", "산업계 리더", "투자자"], MB = ["ENTJ", "INTP", "ENFP", "ISTJ", "ENTJ", "INFJ", "몰라요", "ESTP", "ENTJ"], IFN = ["셰프", "", "건축가", "프로게이머", "", "기자"];
     const SEX = ["여", "남", "남", "여", "남", "여", "남", "여", "여", "남", "여", "남", "남", "여", "남", "여", "남", "여", "남", "여"];
     const mkIntro = i => ({ kind: "intro", cid: "demo" + i, sex: SEX[i % SEX.length], name: NAMES[i % NAMES.length], role: ROLES[i % ROLES.length], pos: POS[i % POS.length], interest: INT[i % INT.length], future: FUT[i % FUT.length], mbti: MB[i % MB.length], ifnot: IFN[i % IFN.length], question: QS[i % QS.length], meet: MEETS[i % MEETS.length], ts: new Date(t0 + i * 1000).toISOString() });
+    // 데모 구루 5명(가상)과 좌석표: 저장된 데모 좌석표가 없으면 자동으로 깐다
+    const GURU = [["강선배", "의료기기 스타트업 대표"], ["윤선배", "의과학대학원 교수"], ["서선배", "헬스케어 헤드헌터"], ["문선배", "벤처캐피털 파트너"], ["조선배", "의사단체 정책이사"]];
+    if (!plan) { plan = parsePlan(THEMES0.map((t, i) => (i + 1) + " " + t + ": *" + GURU[i][0] + "(" + GURU[i][1] + "), " + [0, 1, 2, 3].map(k => NAMES[i * 4 + k]).join(", ")).join("\n")); buildPlan(); }
+    GURU.forEach(([gn, gt], i) => demo.push({ kind: "intro", cid: "guru" + i, sex: i % 2 ? "여" : "남", name: gn, role: gt, pos: "산업계·창업", interest: "창업", future: "창업가", ts: new Date(t0 - 60000 + i * 1000).toISOString() }));
     for (; n < 14; n++) demo.push(mkIntro(n));
     [1, 4, 7].forEach((i, j) => demo.push({ kind: "ask", cid: "demo" + i, name: NAMES[i], target: TG[j % TG.length], ask: ASKS[j], ts: new Date(t0 + 50000 + j).toISOString() }));
     sync(demo.slice());
@@ -545,7 +718,7 @@
   }
   updateLed();
   // 시뮬레이션·점검용 읽기 전용 창구
-  window.__kn = { people, asks, queue, walkers, mod, get qf() { return qf; }, get mode() { return mode; }, get selected() { return selected; }, card, qlist, world };
+  window.__kn = { people, asks, queue, walkers, mod, get qf() { return qf; }, get mode() { return mode; }, get selected() { return selected; }, card, qlist, world, get plan() { return plan; }, planMap: () => planMap, TSEATS, reassignAll, toggleNet, toggleSeatPanel };
 })();
 </script>
 </body>
