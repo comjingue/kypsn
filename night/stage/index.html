@@ -134,7 +134,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../config.js?v=7"></script>
 <script src="../night.js?v=7"></script>
-<script src="../jazz.js?v=9"></script>
+<script src="../jazz.js?v=10"></script>
 <script>
 (function () {
   const K = window.KNight, CFG = K.CFG;
@@ -461,7 +461,7 @@
     '<button data-k="rand">랜덤 뽑기 (R)</button><button data-k="music">재즈 (M)</button><button data-k="map">10년 뒤 지도 (G)</button><button data-k="fs">전체화면 (F)</button><span class="st"></span>';
   const stat = bar.querySelector(".st");
   const juke = mk("div", "juke");
-  juke.innerHTML = '<div class="eq"><i></i><i></i><i></i><i></i></div><div class="tt"><b>LOUNGE</b><b>JAZZ</b></div><button class="play" title="재생·정지 (M)">▶</button><button class="dn" title="소리 줄이기 ([)">−</button><div class="vol">50%</div><button class="up" title="소리 키우기 (])">+</button>';
+  juke.innerHTML = '<div class="eq"><i></i><i></i><i></i><i></i></div><div class="tt"><b>XMAS</b><b>JAZZ</b></div><button class="play" title="재생·정지 (M)">▶</button><button class="dn" title="소리 줄이기 ([)">−</button><div class="vol">50%</div><button class="up" title="소리 키우기 (])">+</button>';
   juke.addEventListener("click", e => e.stopPropagation());
   function jukeSync() { const on = !!(window.KJazz && KJazz.on); juke.classList.toggle("on", on); juke.querySelector(".play").textContent = on ? "❚❚" : "▶"; juke.querySelector(".vol").textContent = Math.round((window.KJazz ? KJazz.volume : .5) * 100) + "%"; const mb = bar.querySelector("[data-k=music]"); if (mb) mb.classList.toggle("on", on); }
   function jukeVol(d) { if (!window.KJazz) return; KJazz.setVolume(Math.round((KJazz.volume + d) * 10) / 10); jukeSync(); }
@@ -484,7 +484,7 @@
     else if (k === "intro") setMode("intro");
     else if (k === "qa") { if (mode === "qa") { qf = (qf + 1) % FILTERS.length; clearSel(); renderQuestions(); updateLed(); } else setMode("qa"); }
     else if (k === "rand") { if (mode !== "intro") setMode("intro"); randomPick(); }
-    else if (k === "music" && window.KJazz) { const on = KJazz.toggle(); jukeSync(); toast(on ? "🎷 라운지 재즈 켬" : "음악 끔"); }
+    else if (k === "music" && window.KJazz) { const on = KJazz.toggle(); jukeSync(); toast(on ? "🎄 크리스마스 재즈 켬" : "음악 끔"); }
     else if (k === "map") location.href = "../map/" + (DEMO ? "?demo" : "");
     else if (k === "fs") { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
   }
