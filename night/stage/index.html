@@ -434,7 +434,7 @@
     planMap.forEach((s, key) => {
       if (here.has(key)) return;
       const el = mk("div", "plate" + (s.planned.guru ? " g" : "")); el.textContent = s.planned.name;
-      el.style.left = pct(s.x, W); el.style.top = pct(s.y - (s.side < 0 ? 2 : 6), H); el.style.zIndex = 100 + Math.round(s.y); plates.push(el);
+      el.style.left = pct(s.x, W); el.style.top = pct(s.y - (s.side < 0 ? 2 : 6), H); el.style.zIndex = 100 + Math.round(s.y) + 12; plates.push(el);   // 뒤줄 명찰도 탁자 위에 보이게
     });
   }
   // 자리가 바뀐 사람은 통로를 따라 새 자리로 걸어간다
