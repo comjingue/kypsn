@@ -123,13 +123,9 @@
   .juke button { font: inherit; cursor: pointer; border: .12cqw solid #2C3866; background: #0B1228; color: var(--ink); border-radius: .35cqw; height: 2cqw; min-width: 2cqw; padding: 0 .4cqw; font-size: .95cqw; font-weight: 900; display: flex; align-items: center; justify-content: center; }
   .juke button.play { background: var(--gold); color: #1A1406; border-color: var(--gold); min-width: 2.6cqw; }
   .juke .vol { font-size: .75cqw; color: #9AA6CC; min-width: 2.4cqw; text-align: center; }
-  /* 주제 테이블 · 명찰 · 구루 */
+  /* 주제 테이블 · 명찰 (11/29 운영진 회의: '구루·멘토'처럼 가르치는 사람/배우는 사람을 나누는 표시는 뺀다 → 왕관·금색 없음) */
   .tsign { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: .8cqw; font-weight: 900; color: #1A1406; background: #E2B857; border-radius: .3cqw; padding: .05cqw .35cqw; pointer-events: none; box-shadow: 0 .12cqw 0 rgba(0,0,0,.35); }
   .plate { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-size: .56cqw; font-weight: 700; color: #3A2A12; background: rgba(242,236,222,.88); border: .08cqw solid #C8A45A; border-radius: .2cqw; padding: 0 .25cqw; pointer-events: none; opacity: .85; }
-  .plate.g { background: #FFF1C9; border-color: #E2B857; color: #6A4A10; }
-  .plate.g::before { content: "♛ "; color: #B8912A; }
-  .agent.guru .nm { background: #E2B857; color: #1A1406; }
-  .agent.guru .nm::before { content: "♛ "; }
   .net { position: absolute; inset: 0; background: rgba(5,7,15,.9); z-index: 1050; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqw; padding: 2cqw; }
   .net .hd { text-align: center; }
   .net .hd .px { color: var(--gold); font-size: 1.1cqw; }
@@ -143,7 +139,7 @@
   .net .tc .gu { display: flex; flex-direction: column; align-items: center; }
   .net .tc .gu canvas { width: 4.8cqw; height: 6cqw; image-rendering: pixelated; }
   .net .tc .gu.away canvas { opacity: .35; }
-  .net .tc .gn { font-size: 1.35cqw; font-weight: 900; color: var(--gold); margin-top: .2cqw; }
+  .net .tc .gn { font-size: 1.35cqw; font-weight: 900; color: #F2F5FF; margin-top: .2cqw; }
   .net .tc .gt { font-size: .85cqw; color: #C9D3F0; line-height: 1.3; word-break: keep-all; }
   .net .tc .ms { margin-top: auto; padding-top: .6cqw; border-top: .1cqw solid #2C3866; width: 100%; font-size: .8cqw; color: #9AA6CC; line-height: 1.5; word-break: keep-all; }
   .net .tc .ms b { color: #DCE4FF; font-weight: 700; }
@@ -461,7 +457,7 @@
   function toggleSeatPanel() {
     if (seatP) { seatP.remove(); seatP = null; return; }
     seatP = mk("div", "seatp");
-    seatP.innerHTML = '<b>좌석표 · 주제 테이블 5개</b><p>한 줄에 한 테이블. <b style="font-size:inherit">*</b>를 앞에 붙이면 구루, 괄호 안은 화면에 보일 직함입니다. 체크인 이름과 글자가 같으면(띄어쓰기 무시) 그 자리로 걸어갑니다. 이 PC 브라우저에만 저장됩니다.</p>' +
+    seatP.innerHTML = '<b>좌석표 · 주제 테이블 5개</b><p>한 줄에 한 테이블. <b style="font-size:inherit">*</b>를 앞에 붙이면 4부 화면에 얼굴·직함이 크게 나옵니다(테이블 분야를 소개할 분, 따로 구분 표시는 없음). 괄호 안은 화면에 보일 직함입니다. 체크인 이름과 글자가 같으면(띄어쓰기 무시) 그 자리로 걸어갑니다. 이 PC 브라우저에만 저장됩니다.</p>' +
       '<textarea spellcheck="false" placeholder="1 창업·의료기기: *홍길동(○○ 대표), 김철수, ..."></textarea><div class="row"><button data-s="apply">적용</button><button data-s="clear">지우기</button><button data-s="close">닫기 (T)</button></div><div class="st"></div>';
     const ta = seatP.querySelector("textarea"); ta.value = plan ? planText(plan) : THEMES0.map((t, i) => (i + 1) + " " + t + ": ").join("\n");
     seatP.addEventListener("click", e => e.stopPropagation());
@@ -478,7 +474,7 @@
     seatP.querySelector(".st").textContent = "좌석표 " + planMap.size + "명 · 도착 " + arrived + "명" + (stray.length ? " · 좌석표에 없는 체크인(라운지): " + stray.join(", ") : "");
   }
 
-  // 4부 '만나러 왔습니다' (N): 테이블별 구루를 한 화면에
+  // 4부 '만나러 왔습니다' (N): 관심 분야별 테이블을 한 화면에. 사람을 멘토로 지정하지 않고 분야로 안내한다(11/29 회의)
   let netEl = null;
   function toggleNet() {
     if (netEl) { netEl.remove(); netEl = null; return; }
@@ -490,11 +486,11 @@
     TABLES.forEach((_, i) => {
       const items = plan ? plan.tables[i] : [];
       const gurus = items.filter(it => it.guru), rest = items.filter(it => !it.guru);
-      const gs = gurus.length ? gurus.map((g, k) => { const p = byName.get(normN(g.name)); return '<div class="gu' + (p ? "" : " away") + '"><canvas data-t="' + i + '" data-k="' + k + '"></canvas><div class="gn">' + esc(g.name) + '</div><div class="gt">' + esc(g.title || (p && p.role) || "") + "</div></div>"; }).join("") : '<div class="gt">구루 미정</div>';
+      const gs = gurus.length ? gurus.map((g, k) => { const p = byName.get(normN(g.name)); return '<div class="gu' + (p ? "" : " away") + '"><canvas data-t="' + i + '" data-k="' + k + '"></canvas><div class="gn">' + esc(g.name) + '</div><div class="gt">' + esc(g.title || (p && p.role) || "") + "</div></div>"; }).join("") : "";
       const ms = rest.map(it => byName.has(normN(it.name)) ? "<b>" + esc(it.name) + "</b>" : esc(it.name)).join(" · ");
       cols += '<div class="tc"><div class="no">TABLE ' + (i + 1) + '</div><div class="th">' + esc(themes[i]) + '</div><div class="gs">' + gs + '</div><div class="ms">' + (ms || "&nbsp;") + "</div></div>";
     });
-    netEl.innerHTML = '<div class="hd"><div class="px">PART 4 · NETWORKING</div><h2>만나러 왔습니다</h2><p>테이블별 구루를 찾아가 이야기 나누세요 · 명함 · SNS · 링크드인을 나눠 주세요</p></div><div class="cols">' + cols + '</div><div class="ft">다른 테이블로 옮겨 다니셔도 좋습니다 · 20:50 단체 사진</div>';
+    netEl.innerHTML = '<div class="hd"><div class="px">PART 4 · NETWORKING</div><h2>만나러 왔습니다</h2><p>관심 있는 분야의 테이블로 가서 서로의 경험을 나눠 주세요 · 명함 · SNS · 링크드인</p></div><div class="cols">' + cols + '</div><div class="ft">자리는 자유롭게 옮기셔도 됩니다 · 20:50 현수막 앞 단체 사진</div>';
     netEl.querySelectorAll("canvas").forEach(c => {
       const g = plan.tables[+c.dataset.t].filter(it => it.guru)[+c.dataset.k], p = byName.get(normN(g.name));
       if (p) K.draw(c, keyOf(p.name, p.cid), 6, 0, K.look(p.pos, p.sex)); else K.draw(c, g.name + "|guru", 6, 0, { coat: false, shirt: "#2B2F45", tie: true });
@@ -692,7 +688,7 @@
     const NAMES = ["김하늘", "이서준", "박지우", "최민서", "정도윤", "강서연", "조하준", "윤지민", "장예린", "임현우", "한소율", "오태윤", "서지호", "신유나", "권도현", "황채원", "안시우", "송하린", "류건우", "전수아"];
     const ROLES = ["내과 전공의 · 의공학 박사과정", "정형외과 전문의 · 웨어러블 센서 연구", "의대 본과 3학년 · 창업 동아리", "영상의학과 전공의 · AI 판독 연구", "재활의학과 전문의 · 보행 분석", "가정의학과 · 디지털헬스 스타트업", "병리과 전공의 · 공간 전사체", "소아청소년과 · 임상시험 설계"];
     const QS = ["진료실 문제를 연구 주제로 바꾸는 법", "임상과 연구 시간을 어떻게 나눌까", "논문 말고 제품으로 가려면 무엇부터?", "공학 박사 후 임상 복귀 타이밍", ""];
-    const MEETS = ["창업해 본 선배", "웨어러블 하는 분", "VC 관점이 궁금해요", "같은 과 의사과학자", ""];
+    const MEETS = ["창업해 본 분", "웨어러블 하는 분", "VC 관점이 궁금해요", "같은 과 의사과학자", ""];
     const ASKS = ["의사과학자로 창업할 때 가장 먼저 포기한 것은?", "임상 데이터 접근은 어떻게 풀었나요?", "투자자가 의사 창업자에게 가장 걱정하는 점은?", "전공의 때 연구를 이어가는 현실적인 방법은?"];
     const TG = CFG.targets || ["패널 전체"];
     const demo = []; let n = 0, t0 = Date.now();
@@ -700,7 +696,7 @@
     const SEX = ["여", "남", "남", "여", "남", "여", "남", "여", "여", "남", "여", "남", "남", "여", "남", "여", "남", "여", "남", "여"];
     const mkIntro = i => ({ kind: "intro", cid: "demo" + i, sex: SEX[i % SEX.length], name: NAMES[i % NAMES.length], role: ROLES[i % ROLES.length], pos: POS[i % POS.length], interest: INT[i % INT.length], future: FUT[i % FUT.length], mbti: MB[i % MB.length], ifnot: IFN[i % IFN.length], question: QS[i % QS.length], meet: MEETS[i % MEETS.length], ts: new Date(t0 + i * 1000).toISOString() });
     // 데모 구루 5명(가상)과 좌석표: 저장된 데모 좌석표가 없으면 자동으로 깐다
-    const GURU = [["강선배", "의료기기 스타트업 대표"], ["윤선배", "의과학대학원 교수"], ["서선배", "헬스케어 헤드헌터"], ["문선배", "벤처캐피털 파트너"], ["조선배", "의사단체 정책이사"]];
+    const GURU = [["강하준", "의료기기 스타트업 대표"], ["윤서아", "의과학대학원 교수"], ["서도윤", "헬스케어 헤드헌터"], ["문지호", "벤처캐피털 파트너"], ["조하은", "의사단체 정책이사"]];
     if (!plan) { plan = parsePlan(THEMES0.map((t, i) => (i + 1) + " " + t + ": *" + GURU[i][0] + "(" + GURU[i][1] + "), " + [0, 1, 2, 3].map(k => NAMES[i * 4 + k]).join(", ")).join("\n")); buildPlan(); }
     GURU.forEach(([gn, gt], i) => demo.push({ kind: "intro", cid: "guru" + i, sex: i % 2 ? "여" : "남", name: gn, role: gt, pos: "산업계·창업", interest: "창업", future: "창업가", ts: new Date(t0 - 60000 + i * 1000).toISOString() }));
     for (; n < 14; n++) demo.push(mkIntro(n));
