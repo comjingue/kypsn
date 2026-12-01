@@ -126,18 +126,18 @@
   /* 주제 테이블 · 명찰 (11/29 운영진 회의: '구루·멘토'처럼 가르치는 사람/배우는 사람을 나누는 표시는 뺀다 → 왕관·금색 없음) */
   .tsign { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: .8cqw; font-weight: 900; color: #1A1406; background: #E2B857; border-radius: .3cqw; padding: .05cqw .35cqw; pointer-events: none; box-shadow: 0 .12cqw 0 rgba(0,0,0,.35); }
   .plate { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-size: .56cqw; font-weight: 700; color: #3A2A12; background: rgba(242,236,222,.88); border: .08cqw solid #C8A45A; border-radius: .2cqw; padding: 0 .25cqw; pointer-events: none; opacity: .85; }
-  .net { position: absolute; inset: 0; background: rgba(5,7,15,.9); z-index: 1050; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqw; padding: 2cqw; }
+  .net { position: absolute; inset: 0; background: rgba(5,7,15,.9); z-index: 1050; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1cqw; padding: 1.4cqw 2cqw; }
   .net .hd { text-align: center; }
-  .net .hd .px { color: var(--gold); font-size: 1.1cqw; }
-  .net .hd h2 { font-size: 3cqw; margin: .8cqw 0 .4cqw; font-weight: 900; }
-  .net .hd p { font-size: 1.4cqw; color: #C9D3F0; margin: 0; }
-  .net .cols { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1cqw; width: 100%; }
-  .net .tc { background: rgba(14,22,48,.96); border: .2cqw solid #2C3866; border-radius: .8cqw; padding: 1cqw .8cqw; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5cqw; }
-  .net .tc .no { font-family: "Press Start 2P", monospace; font-size: .8cqw; color: var(--gold); }
-  .net .tc .th { font-size: 1.7cqw; font-weight: 900; line-height: 1.2; word-break: keep-all; }
-  .net .tc .gs { display: flex; flex-direction: column; gap: .6cqw; align-items: center; margin-top: .3cqw; }
+  .net .hd .px { color: var(--gold); font-size: 1cqw; }
+  .net .hd h2 { font-size: 2.6cqw; margin: .5cqw 0 .3cqw; font-weight: 900; }
+  .net .hd p { font-size: 1.3cqw; color: #C9D3F0; margin: 0; }
+  .net .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9cqw; width: 100%; }
+  .net .tc { background: rgba(14,22,48,.96); border: .2cqw solid #2C3866; border-radius: .8cqw; padding: .7cqw .8cqw; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35cqw; }
+  .net .tc .no { font-family: "Press Start 2P", monospace; font-size: .75cqw; color: var(--gold); }
+  .net .tc .th { font-size: 1.6cqw; font-weight: 900; line-height: 1.2; word-break: keep-all; }
+  .net .tc .gs { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: .3cqw 1.2cqw; align-items: flex-start; }
   .net .tc .gu { display: flex; flex-direction: column; align-items: center; }
-  .net .tc .gu canvas { width: 4.8cqw; height: 6cqw; image-rendering: pixelated; }
+  .net .tc .gu canvas { width: 4cqw; height: 5cqw; image-rendering: pixelated; }
   .net .tc .gu.away canvas { opacity: .35; }
   .net .tc .gn { font-size: 1.35cqw; font-weight: 900; color: #F2F5FF; margin-top: .2cqw; }
   .net .tc .gt { font-size: .85cqw; color: #C9D3F0; line-height: 1.3; word-break: keep-all; }
@@ -256,9 +256,9 @@
   const elev = mk("div", "abs elev"); place(elev, 337, 23, 30, 41); elev.innerHTML = '<div class="d l"></div><div class="d r"></div>';
   const board = mk("div", "abs welcome-board"); place(board, 314, 79, 18, 14); board.innerHTML = "WELCOME<br>KYPSN";
 
-  // 주제 원탁 5개 (좌석 8개씩): 위 3개, 아래 2개 (대표 지시 11/29)
-  const THEMES0 = CFG.tableThemes || ["창업·의료기기", "연구·학위", "산업·커리어", "투자", "정책"];
-  const TABLES = [[62, 112], [152, 112], [242, 112], [107, 170], [197, 170]];
+  // 주제 원탁 8개 (좌석 8개씩): 4개씩 두 줄 (대표 지시 12/1, 홈즈레드 실제 배치 사진 기준)
+  const THEMES0 = CFG.tableThemes || ["창업·의료기기", "연구·학위", "산업·커리어", "투자", "정책", "디지털헬스·AI", "임상연구", "해외·글로벌"];
+  const TABLES = [[44, 100], [113, 100], [182, 100], [251, 100], [44, 154], [113, 154], [182, 154], [251, 154]];
   const tsigns = [];
   TABLES.forEach(([cx, cy], i) => {
     const c = mk("canvas", "abs table"); c.width = 60; c.height = 22; place(c, cx - 30, cy - 9, 60, 22); c.style.zIndex = 100 + cy + 8;
@@ -268,9 +268,9 @@
     x.fillStyle = "#C9C0AE"; x.fillRect(2, 11, 56, 4); x.beginPath(); x.ellipse(30, 15, 28, 5, 0, 0, Math.PI); x.fill();
     x.fillStyle = "#F2EDE2"; x.beginPath(); x.ellipse(30, 10, 27, 6, 0, 0, 7); x.fill();
     [[14, 10], [46, 10], [30, 13], [22, 8], [38, 8]].forEach(([gx, gy]) => { x.fillStyle = "#BFD6F0"; x.fillRect(gx, gy, 1, 2); });
-    // 팻말: 윗줄은 앞줄 발밑, 아랫줄은 조작 막대에 가리지 않게 테이블 바깥 옆
-    const s = mk("div", "tsign"); const low = cy > 150;
-    s.style.left = pct(low ? cx + (cx < W / 2 - 40 ? -46 : 46) : cx, W); s.style.top = pct(low ? cy + 12 : cy + 32, H); s.style.zIndex = 100 + cy + 40; tsigns.push(s);
+    // 팻말: 테이블마다 앞줄 발밑 가운데
+    const s = mk("div", "tsign");
+    s.style.left = pct(cx, W); s.style.top = pct(cy - 1, H); s.style.zIndex = 100 + cy + 20; tsigns.push(s); // 탁상 번호 카드: 테이블 위(뒷줄 몸통과 앞줄 명찰 사이)
   });
   // 좌석: 테이블마다 뒤줄 4 + 앞줄 4. 채우는 순서 = 뒤줄 가운데 2 → 앞줄 가운데 2 → 뒤줄 양끝 → 앞줄 양끝 (구루가 먼저 = 뒤줄 가운데)
   const ORDER = [[-7, -1], [7, -1], [-7, 1], [7, 1], [-21, -1], [21, -1], [-21, 1], [21, 1]];
@@ -279,7 +279,7 @@
   ORDER.forEach((_, j) => TSEATS.forEach(ts => SEATS.push(ts[j])));   // 좌석표가 없을 때는 테이블마다 고르게
   const STAND = [];
   for (let row = 0; row < 5; row++) for (let col = 0; col < 2; col++) STAND.push({ x: 296 + col * 18, y: 120 + row * 20, side: 1, stand: true });
-  const AISLES = [84, 141, 205];
+  const AISLES = [80, 140, 198];
   const DOOR = { x: 352, y: 64 };
 
   // ── 상태 ────────────────────────────────────────────────
@@ -295,13 +295,13 @@
   let seatN = 0, first = true, mode = "intro", selected = null;
   const queue = [];
 
-  function seatFor() { const s = SEATS[seatN] || { x: 20 + Math.random() * 280, y: 196 + Math.random() * 12, side: 1, stand: true }; seatN++; return s; }
+  function seatFor() { const s = SEATS[seatN] || { x: 20 + Math.random() * 270, y: 192 + Math.random() * 8, side: 1, stand: true }; seatN++; return s; }
   // 좌석표 자리(있으면) → 없으면 빈자리(좌석표가 있으면 라운지, 없으면 테이블 순서대로)
   function seatForPerson(p, taken) {
     const s = planSeatOf(p.name); if (s) return s;
     taken = taken || new Set([...people.values()].filter(q => q !== p && q.seat).map(q => q.seat));
     const pool = planOn() ? STAND.concat(SEATS.filter(x => !x.planned)) : SEATS.concat(STAND);
-    return pool.find(x => !taken.has(x) && !x.planned) || { x: 20 + Math.random() * 280, y: 196 + Math.random() * 12, side: 1, stand: true };
+    return pool.find(x => !taken.has(x) && !x.planned) || { x: 20 + Math.random() * 270, y: 192 + Math.random() * 8, side: 1, stand: true };
   }
 
   function makeAgent(p) {
@@ -430,7 +430,7 @@
     planMap.forEach((s, key) => {
       if (here.has(key)) return;
       const el = mk("div", "plate" + (s.planned.guru ? " g" : "")); el.textContent = s.planned.name;
-      el.style.left = pct(s.x, W); el.style.top = pct(s.y - (s.side < 0 ? 2 : 6), H); el.style.zIndex = 100 + Math.round(s.y) + 12; plates.push(el);   // 뒤줄 명찰도 탁자 위에 보이게
+      el.style.left = pct(s.x, W); el.style.top = pct(s.y - (s.side < 0 ? 8 : 6), H); el.style.zIndex = 100 + Math.round(s.y) + 12; plates.push(el);   // 뒤줄 명찰도 탁자 위에 보이게
     });
   }
   // 자리가 바뀐 사람은 통로를 따라 새 자리로 걸어간다
@@ -439,7 +439,7 @@
     if (p.el.style.visibility === "hidden") return;   // 아직 엘리베이터 대기 중이면 내릴 때 새 자리로 간다
     const s = p.seat, tA = aisleFor(s) || 120, cA = AISLES.reduce((b, a) => Math.abs(a - p.y) < Math.abs(b - p.y) ? a : b, AISLES[0]);
     const path = [[p.x, cA]];
-    if (cA !== tA) { const cor = p.x < 150 ? 16 : 288; path.push([cor, cA], [cor, tA]); }
+    if (cA !== tA) { const cor = p.x < 150 ? 6 : 290; path.push([cor, cA], [cor, tA]); }
     path.push([s.x, tA], [s.x, s.y]); p.path = path; p.speed = 90; walkers.add(p);
   }
   function reassignAll(walk) {
@@ -457,7 +457,7 @@
   function toggleSeatPanel() {
     if (seatP) { seatP.remove(); seatP = null; return; }
     seatP = mk("div", "seatp");
-    seatP.innerHTML = '<b>좌석표 · 주제 테이블 5개</b><p>한 줄에 한 테이블. <b style="font-size:inherit">*</b>를 앞에 붙이면 4부 화면에 얼굴·직함이 크게 나옵니다(테이블 분야를 소개할 분, 따로 구분 표시는 없음). 괄호 안은 화면에 보일 직함입니다. 체크인 이름과 글자가 같으면(띄어쓰기 무시) 그 자리로 걸어갑니다. 이 PC 브라우저에만 저장됩니다.</p>' +
+    seatP.innerHTML = '<b>좌석표 · 주제 테이블 8개</b><p>한 줄에 한 테이블. <b style="font-size:inherit">*</b>를 앞에 붙이면 4부 화면에 얼굴·직함이 크게 나옵니다(테이블 분야를 소개할 분, 따로 구분 표시는 없음). 괄호 안은 화면에 보일 직함입니다. 체크인 이름과 글자가 같으면(띄어쓰기 무시) 그 자리로 걸어갑니다. 이 PC 브라우저에만 저장됩니다.</p>' +
       '<textarea spellcheck="false" placeholder="1 창업·의료기기: *홍길동(○○ 대표), 김철수, ..."></textarea><div class="row"><button data-s="apply">적용</button><button data-s="clear">지우기</button><button data-s="close">닫기 (T)</button></div><div class="st"></div>';
     const ta = seatP.querySelector("textarea"); ta.value = plan ? planText(plan) : THEMES0.map((t, i) => (i + 1) + " " + t + ": ").join("\n");
     seatP.addEventListener("click", e => e.stopPropagation());
@@ -685,7 +685,7 @@
   }
 
   if (DEMO) {
-    const NAMES = ["김하늘", "이서준", "박지우", "최민서", "정도윤", "강서연", "조하준", "윤지민", "장예린", "임현우", "한소율", "오태윤", "서지호", "신유나", "권도현", "황채원", "안시우", "송하린", "류건우", "전수아"];
+    const NAMES = ["김하늘", "이서준", "박지우", "최민서", "정도윤", "강서연", "조하준", "윤지민", "장예린", "임현우", "한소율", "오태윤", "서지호", "신유나", "권도현", "황채원", "안시우", "송하린", "류건우", "전수아", "남궁현", "배다인", "노은찬", "하윤슬"];
     const ROLES = ["내과 전공의 · 의공학 박사과정", "정형외과 전문의 · 웨어러블 센서 연구", "의대 본과 3학년 · 창업 동아리", "영상의학과 전공의 · AI 판독 연구", "재활의학과 전문의 · 보행 분석", "가정의학과 · 디지털헬스 스타트업", "병리과 전공의 · 공간 전사체", "소아청소년과 · 임상시험 설계"];
     const QS = ["진료실 문제를 연구 주제로 바꾸는 법", "임상과 연구 시간을 어떻게 나눌까", "논문 말고 제품으로 가려면 무엇부터?", "공학 박사 후 임상 복귀 타이밍", ""];
     const MEETS = ["창업해 본 분", "웨어러블 하는 분", "VC 관점이 궁금해요", "같은 과 의사과학자", ""];
@@ -693,13 +693,13 @@
     const TG = CFG.targets || ["패널 전체"];
     const demo = []; let n = 0, t0 = Date.now();
     const POS = ["전공의", "전문의·교수", "의대생", "전공의", "전임의", "산업계·창업", "대학원생", "전문의·교수"], INT = ["연구, AI·디지털", "의료기기, 창업", "창업, 투자·금융", "AI·디지털", "연구, 의료기기", "창업, 산업계", "신약·바이오, 연구", "정책·제도"], FUT = ["창업가", "연구하는 임상의", "아직 탐색 중", "교수", "창업가", "산업계 리더", "투자자"], MB = ["ENTJ", "INTP", "ENFP", "ISTJ", "ENTJ", "INFJ", "몰라요", "ESTP", "ENTJ"], IFN = ["셰프", "", "건축가", "프로게이머", "", "기자"];
-    const SEX = ["여", "남", "남", "여", "남", "여", "남", "여", "여", "남", "여", "남", "남", "여", "남", "여", "남", "여", "남", "여"];
+    const SEX = ["여", "남", "남", "여", "남", "여", "남", "여", "여", "남", "여", "남", "남", "여", "남", "여", "남", "여", "남", "여", "남", "여", "남", "여"];
     const mkIntro = i => ({ kind: "intro", cid: "demo" + i, sex: SEX[i % SEX.length], name: NAMES[i % NAMES.length], role: ROLES[i % ROLES.length], pos: POS[i % POS.length], interest: INT[i % INT.length], future: FUT[i % FUT.length], mbti: MB[i % MB.length], ifnot: IFN[i % IFN.length], question: QS[i % QS.length], meet: MEETS[i % MEETS.length], ts: new Date(t0 + i * 1000).toISOString() });
-    // 데모 구루 5명(가상)과 좌석표: 저장된 데모 좌석표가 없으면 자동으로 깐다
-    const GURU = [["강하준", "의료기기 스타트업 대표"], ["윤서아", "의과학대학원 교수"], ["서도윤", "헬스케어 헤드헌터"], ["문지호", "벤처캐피털 파트너"], ["조하은", "의사단체 정책이사"]];
-    if (!plan) { plan = parsePlan(THEMES0.map((t, i) => (i + 1) + " " + t + ": *" + GURU[i][0] + "(" + GURU[i][1] + "), " + [0, 1, 2, 3].map(k => NAMES[i * 4 + k]).join(", ")).join("\n")); buildPlan(); }
+    // 데모 테이블 소개자 8명(가상)과 좌석표: 저장된 데모 좌석표가 없으면 자동으로 깐다 (테이블당 소개자 1 + 3명)
+    const GURU = [["강하준", "의료기기 스타트업 대표"], ["윤서아", "의과학대학원 교수"], ["서도윤", "헬스케어 헤드헌터"], ["문지호", "벤처캐피털 파트너"], ["조하은", "의사단체 정책이사"], ["백시온", "디지털헬스 기업 CMO"], ["유나래", "임상시험센터 교수"], ["차민혁", "해외 의대 연구원"]];
+    if (!plan) { plan = parsePlan(THEMES0.map((t, i) => (i + 1) + " " + t + ": *" + GURU[i][0] + "(" + GURU[i][1] + "), " + [0, 1, 2].map(k => NAMES[i * 3 + k]).join(", ")).join("\n")); buildPlan(); }
     GURU.forEach(([gn, gt], i) => demo.push({ kind: "intro", cid: "guru" + i, sex: i % 2 ? "여" : "남", name: gn, role: gt, pos: "산업계·창업", interest: "창업", future: "창업가", ts: new Date(t0 - 60000 + i * 1000).toISOString() }));
-    for (; n < 14; n++) demo.push(mkIntro(n));
+    for (; n < 18; n++) demo.push(mkIntro(n));
     [1, 4, 7].forEach((i, j) => demo.push({ kind: "ask", cid: "demo" + i, name: NAMES[i], target: TG[j % TG.length], ask: ASKS[j], ts: new Date(t0 + 50000 + j).toISOString() }));
     sync(demo.slice());
     if (params.get("view") === "qa") setMode("qa");
