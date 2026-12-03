@@ -410,7 +410,7 @@
       const s = j < TSEATS[i].length ? TSEATS[i][j] : STAND[standI--]; if (!s) return;
       s.planned = Object.assign({ table: i }, it); planMap.set(normN(it.name), s);
     }));
-    tsigns.forEach((el, i) => { el.textContent = (i + 1) + " " + ((plan && plan.themes[i]) || THEMES0[i]); });
+    tsigns.forEach((el, i) => { const th = (plan && plan.themes[i]) || THEMES0[i]; el.textContent = /^\d-[A-Za-z](\s|$)/.test(th) ? th : (i + 1) + " " + th; });
   }
   function loadPlan() {
     let txt = null;
@@ -488,7 +488,8 @@
       const gurus = items.filter(it => it.guru), rest = items.filter(it => !it.guru);
       const gs = gurus.length ? gurus.map((g, k) => { const p = byName.get(normN(g.name)); return '<div class="gu' + (p ? "" : " away") + '"><canvas data-t="' + i + '" data-k="' + k + '"></canvas><div class="gn">' + esc(g.name) + '</div><div class="gt">' + esc(g.title || (p && p.role) || "") + "</div></div>"; }).join("") : "";
       const ms = rest.map(it => byName.has(normN(it.name)) ? "<b>" + esc(it.name) + "</b>" : esc(it.name)).join(" · ");
-      cols += '<div class="tc"><div class="no">TABLE ' + (i + 1) + '</div><div class="th">' + esc(themes[i]) + '</div><div class="gs">' + gs + '</div><div class="ms">' + (ms || "&nbsp;") + "</div></div>";
+      const cm = String(themes[i] || "").match(/^(\d-[A-Za-z])\s*(.*)$/);
+      cols += '<div class="tc"><div class="no">TABLE ' + (cm ? cm[1] : (i + 1)) + '</div><div class="th">' + esc(cm ? cm[2] : themes[i]) + '</div><div class="gs">' + gs + '</div><div class="ms">' + (ms || "&nbsp;") + "</div></div>";
     });
     netEl.innerHTML = '<div class="hd"><div class="px">PART 4 · NETWORKING</div><h2>만나러 왔습니다</h2><p>관심 있는 분야의 테이블로 가서 서로의 경험을 나눠 주세요 · 명함 · SNS · 링크드인</p></div><div class="cols">' + cols + '</div><div class="ft">자리는 자유롭게 옮기셔도 됩니다 · 20:50 현수막 앞 단체 사진</div>';
     netEl.querySelectorAll("canvas").forEach(c => {
