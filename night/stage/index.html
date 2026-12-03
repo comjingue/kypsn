@@ -481,11 +481,14 @@
     netEl = mk("div", "net"); netEl.onclick = toggleNet;
     const themes = (plan && plan.themes) || THEMES0;
     const byName = new Map([...people.values()].map(p => [normN(p.name), p]));
+    // 이 화면의 큰 얼굴은 강연·패널 연사만 (config.js targets 기준)
+    const SPK = new Set((CFG.targets || []).map(normN));
+    const isG = it => it.guru && (!SPK.size || SPK.has(normN(it.name)));
     const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     let cols = "";
     TABLES.forEach((_, i) => {
       const items = plan ? plan.tables[i] : [];
-      const gurus = items.filter(it => it.guru), rest = items.filter(it => !it.guru);
+      const gurus = items.filter(isG), rest = items.filter(it => !isG(it));
       const gs = gurus.length ? gurus.map((g, k) => { const p = byName.get(normN(g.name)); return '<div class="gu' + (p ? "" : " away") + '"><canvas data-t="' + i + '" data-k="' + k + '"></canvas><div class="gn">' + esc(g.name) + '</div><div class="gt">' + esc(g.title || (p && p.role) || "") + "</div></div>"; }).join("") : "";
       const ms = rest.map(it => byName.has(normN(it.name)) ? "<b>" + esc(it.name) + "</b>" : esc(it.name)).join(" · ");
       const cm = String(themes[i] || "").match(/^(\d-[A-Za-z])\s*(.*)$/);
@@ -493,7 +496,7 @@
     });
     netEl.innerHTML = '<div class="hd"><div class="px">PART 4 · NETWORKING</div><h2>만나러 왔습니다</h2><p>관심 있는 분야의 테이블로 가서 서로의 경험을 나눠 주세요 · 명함 · SNS · 링크드인</p></div><div class="cols">' + cols + '</div><div class="ft">자리는 자유롭게 옮기셔도 됩니다 · 20:50 현수막 앞 단체 사진</div>';
     netEl.querySelectorAll("canvas").forEach(c => {
-      const g = plan.tables[+c.dataset.t].filter(it => it.guru)[+c.dataset.k], p = byName.get(normN(g.name));
+      const g = plan.tables[+c.dataset.t].filter(isG)[+c.dataset.k], p = byName.get(normN(g.name));
       if (p) K.draw(c, keyOf(p.name, p.cid), 6, 0, K.look(p.pos, p.sex)); else K.draw(c, g.name + "|guru", 6, 0, { coat: false, shirt: "#2B2F45", tie: true });
     });
   }
