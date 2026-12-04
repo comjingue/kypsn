@@ -205,7 +205,12 @@
     x.fillStyle = "rgba(255,200,90,.25)"; x.fillRect(hx - 4, H - 4 - 14 * fh - 2, hw + 8, fh + 3);
     // 간판
     x.fillStyle = "#0B0F22"; x.fillRect(hx + 14, top - 10, hw - 28, 9);
-    x.fillStyle = "#E2B857"; x.font = "7px monospace"; x.textAlign = "center"; x.fillText("KYPSN", hx + hw / 2, top - 3);
+    // 글꼴 대신 5×7 도트 글자 (작은 글꼴을 확대하면 뭉개짐)
+    const GL = { K: ["10001","10010","10100","11000","10100","10010","10001"], Y: ["10001","10001","01010","00100","00100","00100","00100"],
+      P: ["11110","10001","10001","11110","10000","10000","10000"], S: ["01111","10000","10000","01110","00001","00001","11110"],
+      N: ["10001","11001","10101","10011","10001","10001","10001"] };
+    x.fillStyle = "#E2B857";
+    "KYPSN".split("").forEach((ch, i) => GL[ch].forEach((row, yy) => { for (let xx = 0; xx < 5; xx++) if (row[xx] === "1") x.fillRect(hx + hw / 2 - 14 + i * 6 + xx, top - 9 + yy, 1, 1); }));
     // 입구
     x.fillStyle = "#E2B857"; x.fillRect(hx + hw / 2 - 8, H - 10, 16, 10); x.fillStyle = "#3A2A12"; x.fillRect(hx + hw / 2 - 1, H - 10, 1, 10);
     x.fillStyle = "#0A0E1C"; x.fillRect(0, H - 2, W, 2);
