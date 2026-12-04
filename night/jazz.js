@@ -1,9 +1,13 @@
-// 크리스마스 스윙 재즈 (즉석 생성 음악, Web Audio — 음원 파일·저작권 걱정 없음)
+// 크리스마스 스윙 재즈 + 패널 토크용 잔잔한 BGM (즉석 생성 음악, Web Audio — 음원 파일·저작권 걱정 없음)
 // 곡: Jingle Bells(1857)·Deck the Halls(전통 민요) — 둘 다 저작권 만료(퍼블릭 도메인) 멜로디를 재즈 화성으로 편곡
 // 첼레스타 멜로디 + 일렉트릭 피아노 컴핑 + 워킹 베이스 + 브러시 + 썰매 방울. 사회자 말할 때는 duck(true)로 소리를 줄인다
 (function () {
   let ctx = null, master = null, duckGain = null, playing = false, timer = null, nextBar = 0, barNo = 0, cycle = 0;
-  const BPM = 108, BEAT = 60 / BPM;
+  let mode = "xmas";                       // "xmas" 크리스마스 스윙 / "calm" 패널 토크용 잔잔한 BGM
+  const BPM = 108, BEAT = 60 / BPM, CALM_BEAT = 60 / 62;
+  const beatLen = () => (mode === "calm" ? CALM_BEAT : BEAT);
+  const vols = { xmas: 0.5, calm: 0.3 };
+  const TITLES = { xmas: ["XMAS", "JAZZ"], calm: ["CALM", "BGM"] };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   const SW = b => (b % 1 === 0.5 ? Math.floor(b) + 0.66 : b);   // 8분음표 스윙
   let noiseBuf = null;
@@ -136,6 +140,37 @@
       if (b.mel || b.intro) { sleigh(t + (k + 0.66) * BEAT, 0.035); if (!(k % 2)) sleigh(t + k * BEAT, 0.04); }
     }
   }
+  // ── 패널 토크용 잔잔한 BGM: 드럼·방울 없이 패드 + 부드러운 피아노 + 낮은 베이스, 가끔 맑은 음 하나 ──
+  // 자작 진행 Fmaj9 → Am7 → Dm9 → B♭maj9 → Gm9 → Am7 → B♭maj9 → C9sus (8마디 반복, 말소리를 가리지 않게 중음역은 비움)
+  const CALM = [
+    { root: 41, v: [57, 60, 64, 67] }, { root: 45, v: [55, 60, 64, 67] }, { root: 38, v: [53, 57, 60, 64] }, { root: 46, v: [57, 60, 62, 65] },
+    { root: 43, v: [53, 57, 58, 62] }, { root: 45, v: [55, 60, 64, 67] }, { root: 46, v: [57, 60, 62, 65] }, { root: 48, v: [53, 58, 62, 67] }
+  ];
+  const CALM_TONES = [72, 74, 76, 79, 81];   // F 장조 펜타토닉 윗음
+  function pad(t, midi, dur, vel) {   // 천천히 부풀었다 사라지는 부드러운 패드
+    const g = ctx.createGain(), f = ctx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 900; f.connect(g); g.connect(master);
+    [-4, 4].forEach(dt => { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = hz(midi); o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + dur + 1.6); });
+    const o3 = ctx.createOscillator(), g3 = ctx.createGain(); o3.type = "triangle"; o3.frequency.value = hz(midi); g3.gain.value = 0.25; o3.connect(g3); g3.connect(f); o3.start(t); o3.stop(t + dur + 1.6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 1.2); g.gain.setValueAtTime(vel, t + dur - 0.2); g.gain.linearRampToValueAtTime(0, t + dur + 1.5);
+  }
+  function softBass(t, midi, dur) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = hz(midi); o.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.26, t + 0.08); g.gain.exponentialRampToValueAtTime(0.05, t + dur * 0.9); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function scheduleCalmBar(t, i) {
+    const B = CALM_BEAT, c = CALM[i % CALM.length], bar = B * 4;
+    c.v.forEach(m => pad(t, m, bar, 0.022));
+    softBass(t, c.root, B * 3.2); if (Math.random() < .5) softBass(t + B * 3, c.root + 7, B * 1.1);
+    // 피아노: 아래에서 위로 천천히 풀어 치는 화음 한 번, 가끔 뒷박에 한 번 더
+    c.v.forEach((m, k) => ep(t + 0.05 + k * 0.11, m, B * 3.5, 0.03));
+    if (Math.random() < .5) [c.v[1], c.v[3]].forEach((m, k) => ep(t + B * 2.5 + k * 0.09, m, B * 1.8, 0.018));
+    // 맑은 음: 마디마다 0–2개, 아주 작게
+    const n = Math.random() < .35 ? 0 : 1 + (Math.random() < .3 ? 1 : 0);
+    let bt = 1 + Math.floor(Math.random() * 2);
+    for (let k = 0; k < n && bt < 4; k++) { celesta(t + bt * B, CALM_TONES[Math.floor(Math.random() * CALM_TONES.length)], B * 1.5, 0.028); bt += 1 + Math.floor(Math.random() * 2) * 0.5; }
+  }
   // 아이폰은 무음 스위치가 켜져 있으면 Web Audio 소리를 막는다.
   // 미디어 재생으로 분류되게 바꾸고(Safari 17+), 예전 기종은 무음 오디오를 같이 틀어 미디어 채널을 연다
   let unlocked = false;
@@ -155,18 +190,34 @@
   document.addEventListener("visibilitychange", () => { if (ctx && playing && document.visibilityState === "visible") ctx.resume(); });
   function loop() {
     while (nextBar < ctx.currentTime + 1.2) {
-      scheduleBar(nextBar, barNo);
-      barNo++; if (barNo >= INTRO.length && (barNo - INTRO.length) % SONG.length === 0) cycle++;
-      nextBar += BEAT * 4;
+      if (mode === "calm") scheduleCalmBar(nextBar, barNo); else scheduleBar(nextBar, barNo);
+      barNo++; if (mode !== "calm" && barNo >= INTRO.length && (barNo - INTRO.length) % SONG.length === 0) cycle++;
+      nextBar += beatLen() * 4;
     }
   }
   const api = {
-    title: ["XMAS", "JAZZ"],
+    get title() { return TITLES[mode]; },
     get on() { return playing; },
+    get mode() { return mode; },
+    // 곡 바꾸기: 재생 중이면 1초 동안 줄였다가 새 곡을 처음부터 올린다
+    setMode(m) {
+      if (!TITLES[m] || m === mode) return;
+      mode = m; api.volume = vols[m];
+      if (!ctx || !playing) return;
+      const now = ctx.currentTime;
+      master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now); master.gain.linearRampToValueAtTime(0, now + 1);
+      clearInterval(timer);
+      setTimeout(() => {
+        if (!playing) return;
+        barNo = 0; cycle = 0; nextBar = Math.max(nextBar, ctx.currentTime + 0.1);
+        master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime); master.gain.linearRampToValueAtTime(api.volume, nextBar + 2);
+        loop(); timer = setInterval(loop, 300);
+      }, 1100);
+    },
     start() {
       unlockMobile();
       init(); ctx.resume(); if (playing) return; playing = true;
-      nextBar = ctx.currentTime + 0.1; master.gain.cancelScheduledValues(ctx.currentTime);
+      nextBar = ctx.currentTime + 0.1; barNo = 0; cycle = 0; master.gain.cancelScheduledValues(ctx.currentTime);
       master.gain.setValueAtTime(master.gain.value, ctx.currentTime); master.gain.linearRampToValueAtTime(api.volume, ctx.currentTime + 2);
       clearInterval(timer); loop(); timer = setInterval(loop, 300);
     },
@@ -177,7 +228,7 @@
     },
     toggle() { playing ? api.stop() : api.start(); return playing; },
     volume: 0.5,
-    setVolume(v) { api.volume = Math.max(0, Math.min(1, v)); if (ctx && playing) master.gain.linearRampToValueAtTime(api.volume, ctx.currentTime + 0.3); },
+    setVolume(v) { api.volume = vols[mode] = Math.max(0, Math.min(1, v)); if (ctx && playing) master.gain.linearRampToValueAtTime(api.volume, ctx.currentTime + 0.3); },
     duck(on) { if (!ctx) return; duckGain.gain.cancelScheduledValues(ctx.currentTime); duckGain.gain.linearRampToValueAtTime(on ? 0.3 : 1, ctx.currentTime + 0.6); }
   };
   window.KJazz = api;
