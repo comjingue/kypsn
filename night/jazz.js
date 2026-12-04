@@ -3,11 +3,11 @@
 // 첼레스타 멜로디 + 일렉트릭 피아노 컴핑 + 워킹 베이스 + 브러시 + 썰매 방울. 사회자 말할 때는 duck(true)로 소리를 줄인다
 (function () {
   let ctx = null, master = null, duckGain = null, playing = false, timer = null, nextBar = 0, barNo = 0, cycle = 0;
-  let mode = "xmas";                       // "xmas" 크리스마스 스윙 / "calm" 패널 토크용 잔잔한 BGM
-  const BPM = 108, BEAT = 60 / BPM, CALM_BEAT = 60 / 62;
+  let mode = "xmas";                       // "xmas" 크리스마스 스윙 / "calm" 패널 토크용 가벼운 보사 BGM
+  const BPM = 108, BEAT = 60 / BPM, CALM_BEAT = 60 / 92;
   const beatLen = () => (mode === "calm" ? CALM_BEAT : BEAT);
-  const vols = { xmas: 0.5, calm: 0.3 };
-  const TITLES = { xmas: ["XMAS", "JAZZ"], calm: ["CALM", "BGM"] };
+  const vols = { xmas: 0.5, calm: 0.35 };
+  const TITLES = { xmas: ["XMAS", "JAZZ"], calm: ["PANEL", "BGM"] };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   const SW = b => (b % 1 === 0.5 ? Math.floor(b) + 0.66 : b);   // 8분음표 스윙
   let noiseBuf = null;
@@ -140,36 +140,60 @@
       if (b.mel || b.intro) { sleigh(t + (k + 0.66) * BEAT, 0.035); if (!(k % 2)) sleigh(t + k * BEAT, 0.04); }
     }
   }
-  // ── 패널 토크용 잔잔한 BGM: 드럼·방울 없이 패드 + 부드러운 피아노 + 낮은 베이스, 가끔 맑은 음 하나 ──
-  // 자작 진행 Fmaj9 → Am7 → Dm9 → B♭maj9 → Gm9 → Am7 → B♭maj9 → C9sus (8마디 반복, 말소리를 가리지 않게 중음역은 비움)
+  // ── 패널 토크용 BGM: 가벼운 보사노바·카페 그루브. 말소리를 가리지 않게 중음역은 얇게, 리듬으로 활기 ──
+  // 자작 진행 Fmaj9 → Am7 → Dm9 → B♭maj9 → Gm9 → Am7 → B♭maj9 → C9sus (8마디 반복)
   const CALM = [
     { root: 41, v: [57, 60, 64, 67] }, { root: 45, v: [55, 60, 64, 67] }, { root: 38, v: [53, 57, 60, 64] }, { root: 46, v: [57, 60, 62, 65] },
     { root: 43, v: [53, 57, 58, 62] }, { root: 45, v: [55, 60, 64, 67] }, { root: 46, v: [57, 60, 62, 65] }, { root: 48, v: [53, 58, 62, 67] }
   ];
-  const CALM_TONES = [72, 74, 76, 79, 81];   // F 장조 펜타토닉 윗음
-  function pad(t, midi, dur, vel) {   // 천천히 부풀었다 사라지는 부드러운 패드
+  const CALM_TONES = [72, 74, 76, 79, 81, 84];   // F 장조 펜타토닉 윗음
+  function pad(t, midi, dur, vel) {   // 바닥에 얇게 깔리는 패드
     const g = ctx.createGain(), f = ctx.createBiquadFilter();
     f.type = "lowpass"; f.frequency.value = 900; f.connect(g); g.connect(master);
-    [-4, 4].forEach(dt => { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = hz(midi); o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + dur + 1.6); });
-    const o3 = ctx.createOscillator(), g3 = ctx.createGain(); o3.type = "triangle"; o3.frequency.value = hz(midi); g3.gain.value = 0.25; o3.connect(g3); g3.connect(f); o3.start(t); o3.stop(t + dur + 1.6);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 1.2); g.gain.setValueAtTime(vel, t + dur - 0.2); g.gain.linearRampToValueAtTime(0, t + dur + 1.5);
+    [-4, 4].forEach(dt => { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = hz(midi); o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + dur + 1); });
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.6); g.gain.setValueAtTime(vel, t + dur - 0.2); g.gain.linearRampToValueAtTime(0, t + dur + 0.9);
   }
-  function softBass(t, midi, dur) {
-    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = hz(midi); o.connect(g); g.connect(master);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.26, t + 0.08); g.gain.exponentialRampToValueAtTime(0.05, t + dur * 0.9); g.gain.linearRampToValueAtTime(0, t + dur);
+  function softBass(t, midi, dur, vel) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    o.type = "triangle"; o.frequency.value = hz(midi); f.type = "lowpass"; f.frequency.value = 500; o.connect(f); f.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.015); g.gain.exponentialRampToValueAtTime(vel * 0.2, t + dur * 0.85); g.gain.linearRampToValueAtTime(0, t + dur);
     o.start(t); o.stop(t + dur + 0.05);
   }
+  function softKick(t, vel) {
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine";
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12); o.connect(g); g.connect(master);
+    g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.0005, t + 0.25); o.start(t); o.stop(t + 0.3);
+  }
+  const shaker = (t, vel) => noise(t, vel, 0.05, 8500);
+  const rim = (t, vel) => noise(t, vel, 0.035, 1900, true);
+  // 클라베: 2마디 한 묶음 (3-2 보사 패턴)
+  const CLAVE = [[0, 1.5, 3], [1, 2.5]];
+  let calmMel = 74;
   function scheduleCalmBar(t, i) {
-    const B = CALM_BEAT, c = CALM[i % CALM.length], bar = B * 4;
-    c.v.forEach(m => pad(t, m, bar, 0.022));
-    softBass(t, c.root, B * 3.2); if (Math.random() < .5) softBass(t + B * 3, c.root + 7, B * 1.1);
-    // 피아노: 아래에서 위로 천천히 풀어 치는 화음 한 번, 가끔 뒷박에 한 번 더
-    c.v.forEach((m, k) => ep(t + 0.05 + k * 0.11, m, B * 3.5, 0.03));
-    if (Math.random() < .5) [c.v[1], c.v[3]].forEach((m, k) => ep(t + B * 2.5 + k * 0.09, m, B * 1.8, 0.018));
-    // 맑은 음: 마디마다 0–2개, 아주 작게
-    const n = Math.random() < .35 ? 0 : 1 + (Math.random() < .3 ? 1 : 0);
-    let bt = 1 + Math.floor(Math.random() * 2);
-    for (let k = 0; k < n && bt < 4; k++) { celesta(t + bt * B, CALM_TONES[Math.floor(Math.random() * CALM_TONES.length)], B * 1.5, 0.028); bt += 1 + Math.floor(Math.random() * 2) * 0.5; }
+    const B = CALM_BEAT, c = CALM[i % CALM.length], nx = CALM[(i + 1) % CALM.length];
+    c.v.forEach(m => pad(t, m, B * 4, 0.011));
+    // 베이스: 보사 패턴 (근음 · 5도 · 5도 · 근음 · 다음 코드로 반음 접근)
+    [[0, c.root, 1.4], [1.5, c.root + 7, .45], [2, c.root + 7, 1], [3, c.root, .45], [3.5, nx.root + (Math.random() < .5 ? 1 : -1), .45]]
+      .forEach(([bt, m, d]) => softBass(t + bt * B, m, d * B, bt === 0 ? 0.3 : 0.22));
+    // 북: 1·3박 아주 작은 킥, 8분 셰이커(뒷박 강세), 림 클라베
+    softKick(t, 0.16); softKick(t + 2 * B, 0.11);
+    for (let k = 0; k < 8; k++) shaker(t + k * B / 2 + Math.random() * 0.01, k % 2 ? 0.03 : 0.014);
+    CLAVE[i % 2].forEach(bt => rim(t + bt * B, 0.05));
+    // 피아노: 엇박 컴핑 (1박, 2박 반, 3박 반, 가끔 4박 반)
+    const hits = [[0, 1, 1.2], [1.5, .7, .8], [2.5, .8, .9]];
+    if (Math.random() < .5) hits.push([3.5, .55, .5]);
+    hits.forEach(([bt, v, d]) => c.v.forEach((m, k) => ep(t + bt * B + k * 0.006 + Math.random() * 0.01, m, d * B, 0.04 * v)));
+    // 멜로디: 4마디 중 앞 2마디는 짧은 프레이즈(3–5음, 이웃음으로 움직임), 뒤 2마디는 한두 음으로 쉼
+    const phrase = (i % 4) < 2, n = phrase ? 3 + Math.floor(Math.random() * 3) : (Math.random() < .5 ? 1 : 0);
+    let bt = phrase ? [0.5, 1, 1.5][Math.floor(Math.random() * 3)] : 2.5;
+    for (let k = 0; k < n && bt < 3.9; k++) {
+      let idx = CALM_TONES.indexOf(calmMel); if (idx < 0) idx = 1;
+      idx = Math.max(0, Math.min(CALM_TONES.length - 1, idx + [-1, -1, 1, 1, 2, -2][Math.floor(Math.random() * 6)]));
+      calmMel = CALM_TONES[idx];
+      const d = [.5, .5, 1][Math.floor(Math.random() * 3)];
+      celesta(t + bt * B, calmMel, d * B, 0.05); ep(t + bt * B, calmMel, d * B * 1.3, 0.025);
+      bt += d;
+    }
   }
   // 아이폰은 무음 스위치가 켜져 있으면 Web Audio 소리를 막는다.
   // 미디어 재생으로 분류되게 바꾸고(Safari 17+), 예전 기종은 무음 오디오를 같이 틀어 미디어 채널을 연다
