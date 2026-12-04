@@ -163,7 +163,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../config.js?v=7"></script>
 <script src="../night.js?v=7"></script>
-<script src="../jazz.js?v=13"></script>
+<script src="../jazz.js?v=14"></script>
 <script>
 (function () {
   const K = window.KNight, CFG = K.CFG;
@@ -627,14 +627,14 @@
   const bar = mk("div", "bar");
   bar.innerHTML = '<span class="badge px">' + (DEMO ? "DEMO" : K.LIVE ? "LIVE" : "LOCAL") + '</span>' +
     '<button data-k="qr">체크인 QR (C)</button><button data-k="intro" class="on">소개 모드 (1)</button><button data-k="qa">질문 모드 (2)</button>' +
-    '<button data-k="rand">랜덤 뽑기 (R)</button><button data-k="music">재즈 (M)</button><button data-k="calm">패널 BGM (B)</button><button data-k="seat">좌석표 (T)</button><button data-k="net">만나러 왔습니다 (N)</button><button data-k="map">10년 뒤 지도 (G)</button><button data-k="fs">전체화면 (F)</button><span class="st"></span>';
+    '<button data-k="rand">랜덤 뽑기 (R)</button><button data-k="music">재즈 (M)</button><button data-k="calm">막간 BGM (B)</button><button data-k="seat">좌석표 (T)</button><button data-k="net">만나러 왔습니다 (N)</button><button data-k="map">10년 뒤 지도 (G)</button><button data-k="fs">전체화면 (F)</button><span class="st"></span>';
   const stat = bar.querySelector(".st");
   const juke = mk("div", "juke");
   juke.innerHTML = '<div class="eq"><i></i><i></i><i></i><i></i></div><div class="tt"><b>XMAS</b><b>JAZZ</b></div><button class="play" title="재생·정지">▶</button><button class="dn" title="소리 줄이기 ([)">−</button><div class="vol">50%</div><button class="up" title="소리 키우기 (])">+</button>';
   juke.addEventListener("click", e => e.stopPropagation());
   function jukeSync() { const on = !!(window.KJazz && KJazz.on); juke.classList.toggle("on", on); juke.querySelector(".play").textContent = on ? "❚❚" : "▶"; juke.querySelector(".vol").textContent = Math.round((window.KJazz ? KJazz.volume : .5) * 100) + "%"; const md = window.KJazz ? KJazz.mode : "xmas", tt = juke.querySelectorAll(".tt b"), ti = window.KJazz ? KJazz.title : ["XMAS", "JAZZ"]; tt[0].textContent = ti[0]; tt[1].textContent = ti[1]; const mb = bar.querySelector("[data-k=music]"); if (mb) mb.classList.toggle("on", on && md === "xmas"); const cb = bar.querySelector("[data-k=calm]"); if (cb) cb.classList.toggle("on", on && md === "calm"); }
   function jukeVol(d) { if (!window.KJazz) return; KJazz.setVolume(Math.round((KJazz.volume + d) * 10) / 10); jukeSync(); }
-  juke.querySelector(".play").onclick = e => { e.currentTarget.blur(); if (!window.KJazz) return; const on = KJazz.toggle(); jukeSync(); toast(on ? (KJazz.mode === "calm" ? "패널 BGM 켬" : "🎄 크리스마스 재즈 켬") : "음악 끔"); };
+  juke.querySelector(".play").onclick = e => { e.currentTarget.blur(); if (!window.KJazz) return; const on = KJazz.toggle(); jukeSync(); toast(on ? (KJazz.mode === "calm" ? "막간 BGM 켬" : "🎄 크리스마스 재즈 켬") : "음악 끔"); };
   juke.querySelector(".dn").onclick = e => { e.currentTarget.blur(); jukeVol(-.1); };
   juke.querySelector(".up").onclick = e => { e.currentTarget.blur(); jukeVol(.1); };
   juke.querySelectorAll("button").forEach(b => b.tabIndex = -1);
@@ -658,7 +658,7 @@
       let on;
       if (KJazz.on && KJazz.mode === want) { KJazz.stop(); on = false; }
       else { KJazz.setMode(want); if (!KJazz.on) KJazz.start(); on = true; }
-      jukeSync(); toast(on ? (want === "calm" ? "패널 BGM 켬" : "🎄 크리스마스 재즈 켬") : "음악 끔");
+      jukeSync(); toast(on ? (want === "calm" ? "막간 BGM 켬" : "🎄 크리스마스 재즈 켬") : "음악 끔");
     }
     else if (k === "seat") toggleSeatPanel();
     else if (k === "net") toggleNet();

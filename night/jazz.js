@@ -1,13 +1,13 @@
-// 크리스마스 스윙 재즈 + 패널 토크용 잔잔한 BGM (즉석 생성 음악, Web Audio — 음원 파일·저작권 걱정 없음)
+// 크리스마스 스윙 재즈 + 막간 BGM(연사 이동·빈 시간용 브리지) (즉석 생성 음악, Web Audio — 음원 파일·저작권 걱정 없음)
 // 곡: Jingle Bells(1857)·Deck the Halls(전통 민요) — 둘 다 저작권 만료(퍼블릭 도메인) 멜로디를 재즈 화성으로 편곡
 // 첼레스타 멜로디 + 일렉트릭 피아노 컴핑 + 워킹 베이스 + 브러시 + 썰매 방울. 사회자 말할 때는 duck(true)로 소리를 줄인다
 (function () {
   let ctx = null, master = null, duckGain = null, playing = false, timer = null, nextBar = 0, barNo = 0, cycle = 0;
-  let mode = "xmas";                       // "xmas" 크리스마스 스윙 / "calm" 패널 토크용 잔잔한 피아노 BGM
-  const BPM = 108, BEAT = 60 / BPM, CALM_BEAT = 60 / 84;
+  let mode = "xmas";                       // "xmas" 크리스마스 스윙 / "calm" 막간 BGM (뉴스 코너 사이 같은 당찬 브리지)
+  const BPM = 108, BEAT = 60 / BPM, CALM_BEAT = 60 / 116;
   const beatLen = () => (mode === "calm" ? CALM_BEAT : BEAT);
-  const vols = { xmas: 0.5, calm: 0.35 };
-  const TITLES = { xmas: ["XMAS", "JAZZ"], calm: ["PANEL", "BGM"] };
+  const vols = { xmas: 0.5, calm: 0.4 };
+  const TITLES = { xmas: ["XMAS", "JAZZ"], calm: ["BREAK", "BGM"] };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   const SW = b => (b % 1 === 0.5 ? Math.floor(b) + 0.66 : b);   // 8분음표 스윙
   let noiseBuf = null;
@@ -140,56 +140,61 @@
       if (b.mel || b.intro) { sleigh(t + (k + 0.66) * BEAT, 0.035); if (!(k % 2)) sleigh(t + k * BEAT, 0.04); }
     }
   }
-  // ── 패널 토크용 BGM: 피아노 아르페지오가 8분음표로 고르게 흐르는 잔잔한 곡 (12/5 3판) ──
-  // 대담 배경음 기준: 연주곡, 일정한 템포, 튀는 타악기 없음, 가벼운 흐름만. 말소리를 가리지 않게 낮고 둥글게
-  // 자작 진행 Fmaj9 → Am7 → Dm9 → B♭maj9 → Gm9 → Am7 → B♭maj9 → C9sus (8마디 반복)
-  const CALM = [
-    { root: 41, v: [57, 60, 64, 67] }, { root: 45, v: [55, 60, 64, 67] }, { root: 38, v: [53, 57, 60, 64] }, { root: 46, v: [57, 60, 62, 65] },
-    { root: 43, v: [53, 57, 58, 62] }, { root: 45, v: [55, 60, 64, 67] }, { root: 46, v: [57, 60, 62, 65] }, { root: 48, v: [53, 58, 62, 67] }
+  // ── 막간 BGM: 연사 이동·빈 시간을 채우는 브리지 (12/5) ──
+  // 뉴스 코너 사이 배경음 느낌: 116 BPM, D 장조, 8분음표로 밀고 가는 신스 코드 + 8분 베이스 + 4박 킥, 8마디마다 상승 모티프
+  // 자작 진행 D → Bm → G → A | D → F#m → G → A (8마디 반복). 처음 2마디는 북 없이 들어온다
+  const BR = [
+    { root: 38, v: [62, 66, 69] }, { root: 35, v: [62, 66, 71] }, { root: 43, v: [62, 67, 71] }, { root: 45, v: [61, 64, 69] },
+    { root: 38, v: [62, 66, 69] }, { root: 42, v: [61, 66, 69] }, { root: 43, v: [62, 67, 71] }, { root: 45, v: [61, 64, 69] }
   ];
-  function pad(t, midi, dur, vel) {   // 바닥에 얇게 깔리는 패드
+  function synth(t, midi, dur, vel, cut, type) {   // 톱니파 두 개를 살짝 어긋나게 → 저역통과로 둥글게
     const g = ctx.createGain(), f = ctx.createBiquadFilter();
-    f.type = "lowpass"; f.frequency.value = 900; f.connect(g); g.connect(master);
-    [-4, 4].forEach(dt => { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = hz(midi); o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + dur + 1); });
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.6); g.gain.setValueAtTime(vel, t + dur - 0.2); g.gain.linearRampToValueAtTime(0, t + dur + 0.9);
+    f.type = "lowpass"; f.frequency.value = cut; f.connect(g); g.connect(master);
+    [-6, 6].forEach(dt => { const o = ctx.createOscillator(); o.type = type || "sawtooth"; o.frequency.value = hz(midi); o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + dur + 0.1); });
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.008); g.gain.exponentialRampToValueAtTime(vel * 0.3, t + dur * 0.6); g.gain.linearRampToValueAtTime(0, t + dur);
   }
-  function keys(t, midi, dur, vel) {   // 부드러운 피아노: 어택을 늦추고 고음을 깎아 '통' 소리가 안 나게
-    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), g2 = ctx.createGain(), f = ctx.createBiquadFilter();
-    o1.type = "sine"; o2.type = "triangle"; o1.frequency.value = hz(midi); o2.frequency.value = hz(midi) * 2.002; g2.gain.value = 0.08;
-    f.type = "lowpass"; f.frequency.value = 1500;
-    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(f); f.connect(master);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.03); g.gain.exponentialRampToValueAtTime(vel * 0.45, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0006, t + dur);
-    o1.start(t); o2.start(t); o1.stop(t + dur + 0.05); o2.stop(t + dur + 0.05);
+  function strings(t, midi, dur, vel) {   // 천천히 부푸는 현악 패드
+    const g = ctx.createGain(), f = ctx.createBiquadFilter();
+    f.type = "lowpass"; f.frequency.value = 1300; f.connect(g); g.connect(master);
+    [-8, 0, 8].forEach(dt => { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz(midi); o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + dur + 0.8); });
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.5); g.gain.setValueAtTime(vel, t + dur - 0.1); g.gain.linearRampToValueAtTime(0, t + dur + 0.6);
   }
-  function lead(t, midi, dur, vel) {   // 멜로디: 천천히 피어나는 플루트 비슷한 소리
-    const o = ctx.createOscillator(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
-    o.type = "sine"; o.frequency.value = hz(midi); lfo.frequency.value = 4.5; lg.gain.value = 3; lfo.connect(lg); lg.connect(o.detune);
+  function brass(t, midi, dur, vel) {   // 금관 비슷한 소리: 필터가 열리며 '빠밤' 하고 들어온다
+    const g = ctx.createGain(), f = ctx.createBiquadFilter();
+    f.type = "lowpass"; f.Q.value = 2; f.connect(g); g.connect(master);
+    f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(2600, t + 0.07); f.frequency.linearRampToValueAtTime(1400, t + dur);
+    [-5, 5].forEach(dt => { const o = ctx.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz(midi); o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + dur + 0.25); });
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.03); g.gain.setValueAtTime(vel * 0.8, t + dur * 0.8); g.gain.linearRampToValueAtTime(0, t + dur + 0.2);
+  }
+  function kick(t, vel) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sine"; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
     o.connect(g); g.connect(master);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.18); g.gain.setValueAtTime(vel, t + dur * 0.7); g.gain.linearRampToValueAtTime(0, t + dur + 0.4);
-    o.start(t); lfo.start(t); o.stop(t + dur + 0.5); lfo.stop(t + dur + 0.5);
+    g.gain.setValueAtTime(vel, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.3);
+    o.start(t); o.stop(t + 0.32);
   }
-  function softBass(t, midi, dur, vel) {   // 이어지는 베이스 (튀지 않게 천천히 줄어듦)
-    const o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
-    o.type = "triangle"; o.frequency.value = hz(midi); f.type = "lowpass"; f.frequency.value = 320; o.connect(f); f.connect(g); g.connect(master);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.06); g.gain.exponentialRampToValueAtTime(vel * 0.4, t + dur * 0.9); g.gain.linearRampToValueAtTime(0, t + dur + 0.08);
-    o.start(t); o.stop(t + dur + 0.12);
-  }
-  // 아르페지오 순서 (보이싱 4음의 위치, 8분음표 8개). 두 가지를 번갈아 써서 단조롭지 않게
-  const ARP = [[0, 1, 2, 3, 2, 1, 2, 3], [0, 2, 1, 3, 2, 3, 1, 2]];
   function scheduleCalmBar(t, i) {
-    const B = CALM_BEAT, c = CALM[i % CALM.length];
-    c.v.forEach(m => pad(t, m, B * 4, 0.013));
-    // 베이스: 근음 2박 + 5도 2박, 레가토
-    softBass(t, c.root, B * 2, 0.24); softBass(t + 2 * B, c.root + 7, B * 2, 0.17);
-    // 피아노: 8분음표로 고르게 굴리는 아르페지오, 1·3박만 살짝 강세
-    ARP[Math.floor(i / 2) % 2].forEach((k, n) => keys(t + n * B / 2 + Math.random() * 0.006, c.v[k], B * 1.4, (n % 4 === 0 ? 0.03 : 0.021)));
-    // 멜로디: 8마디 중 앞 4마디만, 한 마디에 길게 한두 음 (코드 윗음)
-    if (i % 8 < 4) {
-      const top = c.v.map(m => m + 12).filter(m => m >= 69 && m <= 81);
-      const a = top[Math.floor(Math.random() * top.length)] || c.v[3] + 12;
-      if (Math.random() < .55) lead(t, a, B * 3.6, 0.03);
-      else { lead(t, a, B * 1.8, 0.03); lead(t + 2 * B, top[Math.floor(Math.random() * top.length)] || a, B * 1.8, 0.026); }
+    const B = CALM_BEAT, c = BR[i % BR.length], drums = i >= 2;
+    c.v.forEach(m => strings(t, m - 12, B * 4, 0.009));
+    // 신스 코드: 8분음표로 계속 밀고 감, 1·3박 강세 + 4박 뒤 8분에 살짝 당김
+    const acc = [1, .45, .7, .5, .9, .45, .7, .75];
+    acc.forEach((a, n) => c.v.forEach(m => synth(t + n * B / 2, m, B * 0.42, 0.022 * a, 1700)));
+    // 베이스: 근음 8분음표, 마지막 8분은 옥타브 위로 튕겨 다음 마디로
+    for (let n = 0; n < 8; n++) synth(t + n * B / 2, c.root + (n === 7 ? 12 : 0), B * 0.45, n % 2 ? 0.07 : 0.09, 420);
+    if (drums) {
+      for (let k = 0; k < 4; k++) {
+        kick(t + k * B, k % 2 ? 0.3 : 0.38);
+        noise(t + (k + 0.5) * B, 0.016, 0.04, 8000);                 // 닫힌 하이햇 (뒤 8분)
+        if (k % 2) { noise(t + k * B, 0.05, 0.13, 1700, true); noise(t + k * B + 0.012, 0.035, 0.1, 2600, true); }   // 2·4박 가벼운 박수
+      }
     }
+    // 4마디마다 첫 박: 금관 코드 '빠밤' + 심벌
+    if (i % 4 === 0) {
+      c.v.forEach(m => brass(t, m, B * 1.5, 0.028));
+      if (drums && i % 8 === 0) noise(t, 0.05, 0.28, 5000);
+    }
+    // 4·8번째 마디 끝: 당당하게 올라가는 모티프로 다음 마디를 연다 (A → B → C# → D)
+    if (i % 4 === 3) [[2, 69, 0.45], [2.5, 71, 0.45], [3, 73, 0.45], [3.5, 74, 0.6]].forEach(([bt, m, d]) => brass(t + bt * B, m, B * d, 0.03));
   }
   // 아이폰은 무음 스위치가 켜져 있으면 Web Audio 소리를 막는다.
   // 미디어 재생으로 분류되게 바꾸고(Safari 17+), 예전 기종은 무음 오디오를 같이 틀어 미디어 채널을 연다
