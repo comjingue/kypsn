@@ -541,7 +541,7 @@
   const spot = mk("div", "spot hidden"), card = mk("div", "card hidden");
   // 글이 길어 카드가 화면을 넘치면 카드 전체를 줄인다
   function fitCard() { card.style.zoom = 1; let z = 1; while (z > .55 && card.offsetHeight * z > world.clientHeight * .9) { z -= .05; card.style.zoom = z; } }
-  function clearSel() { if (selected) selected.el.classList.remove("sel"); selected = null; spot.classList.add("hidden"); card.classList.add("hidden"); clearInterval(introT); if (window.KJazz) KJazz.duck(false); }
+  function clearSel() { if (selected) selected.el.classList.remove("sel"); selected = null; spot.classList.add("hidden"); card.classList.add("hidden"); clearInterval(introT); musicDuck(false); }
   // 익명 질문용 회색 실루엣
   function drawAnon(cv, s) { cv.width = 16 * s; cv.height = 20 * s; const x = cv.getContext("2d"); x.fillStyle = "#5C6690";
     [[5, 2, 6, 6], [6, 8, 4, 1], [4, 9, 8, 6], [3, 10, 1, 4], [12, 10, 1, 4], [5, 15, 2, 3], [9, 15, 2, 3]].forEach(([a, b, w, h]) => x.fillRect(a * s, b * s, w * s, h * s));
@@ -566,7 +566,7 @@
     card.querySelector('[data-a=close]').onclick = clearSel;
     card.querySelector('[data-a=hide]').onclick = () => { mod.hidden[p.cid] = 1; saveMod(); p.el.classList.add("hidden"); clearSel(); updateLed(); };
     card.classList.remove("hidden"); fitCard();
-    if (window.KJazz) KJazz.duck(true);
+    musicDuck(true);
     const t0 = Date.now(), tb = card.querySelector(".tb i"), tn = card.querySelector(".tn"), tm = card.querySelector(".timer");
     clearInterval(introT); introT = setInterval(() => { const left = Math.max(0, 30 - (Date.now() - t0) / 1000); tb.style.width = (left / 30 * 100) + "%"; tn.textContent = Math.ceil(left); tm.classList.toggle("warn", left <= 10); tm.classList.toggle("over", left <= 0); if (left <= 0) clearInterval(introT); }, 200);
   }
@@ -632,9 +632,60 @@
   const juke = mk("div", "juke");
   juke.innerHTML = '<div class="eq"><i></i><i></i><i></i><i></i></div><div class="tt"><b>XMAS</b><b>JAZZ</b></div><button class="play" title="재생·정지">▶</button><button class="dn" title="소리 줄이기 ([)">−</button><div class="vol">50%</div><button class="up" title="소리 키우기 (])">+</button>';
   juke.addEventListener("click", e => e.stopPropagation());
-  function jukeSync() { const on = !!(window.KJazz && KJazz.on); juke.classList.toggle("on", on); juke.querySelector(".play").textContent = on ? "❚❚" : "▶"; juke.querySelector(".vol").textContent = Math.round((window.KJazz ? KJazz.volume : .5) * 100) + "%"; const md = window.KJazz ? KJazz.mode : "xmas", tt = juke.querySelectorAll(".tt b"), ti = window.KJazz ? KJazz.title : ["XMAS", "JAZZ"]; tt[0].textContent = ti[0]; tt[1].textContent = ti[1]; const mb = bar.querySelector("[data-k=music]"); if (mb) mb.classList.toggle("on", on && md === "xmas"); const cb = bar.querySelector("[data-k=calm]"); if (cb) cb.classList.toggle("on", on && md === "calm"); }
-  function jukeVol(d) { if (!window.KJazz) return; KJazz.setVolume(Math.round((KJazz.volume + d) * 10) / 10); jukeSync(); }
-  juke.querySelector(".play").onclick = e => { e.currentTarget.blur(); if (!window.KJazz) return; const on = KJazz.toggle(); jukeSync(); toast(on ? (KJazz.mode === "calm" ? "막간 BGM 켬" : "🎄 크리스마스 재즈 켬") : "음악 끔"); };
+  // ── 막간 BGM = 유튜브 영상 07a9uSPwxSg (대표 선택 12/5). 화면 밖에 숨긴 플레이어로 소리만 낸다. 못 불러오면 자작 브리지(KJazz calm)로 대신 ──
+  const YTB = { id: "07a9uSPwxSg", on: false, vol: 50, p: null, ready: false, failed: false, loading: false, duck: false };
+  function ytLoad() {
+    if (YTB.loading || YTB.failed) return; YTB.loading = true;
+    const h = mk("div", "", document.body); h.style.cssText = "position:fixed;left:-9999px;top:0;width:200px;height:200px;pointer-events:none;opacity:0"; h.innerHTML = '<div id="ytb"></div>';
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (prev) try { prev(); } catch (e) {}
+      try {
+        YTB.p = new YT.Player("ytb", { width: 200, height: 200, videoId: YTB.id,
+          playerVars: { autoplay: 0, controls: 0, disablekb: 1, loop: 1, playlist: YTB.id, playsinline: 1, rel: 0 },
+          events: {
+            onReady: e => { YTB.ready = true; ytApplyVol(); if (YTB.on) e.target.playVideo(); },
+            onError: () => ytFail("영상 재생 오류")
+          } });
+      } catch (e) { ytFail("플레이어 생성 실패"); }
+    };
+    const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = () => ytFail("유튜브 연결 실패"); document.head.appendChild(sc);
+  }
+  function ytApplyVol() { if (YTB.p && YTB.ready) YTB.p.setVolume(Math.round(YTB.vol * (YTB.duck ? 0.3 : 1))); }
+  function ytFail(why) {
+    if (YTB.failed) return; YTB.failed = true; const was = YTB.on; YTB.on = false;
+    try { YTB.p && YTB.p.stopVideo(); } catch (e) {}
+    if (was && window.KJazz) { KJazz.setMode("calm"); if (!KJazz.on) KJazz.start(); toast("유튜브 안 됨(" + why + ") → 자작 막간 BGM으로 대신"); }
+    jukeSync();
+  }
+  function ytPlay() { if (window.KJazz && KJazz.on) KJazz.stop(); YTB.on = true; if (YTB.ready) { ytApplyVol(); YTB.p.playVideo(); } else { ytLoad(); setTimeout(() => { if (YTB.on && !YTB.ready) ytFail("유튜브 응답 없음"); }, 8000); } }
+  function ytStop() { YTB.on = false; try { YTB.ready && YTB.p.pauseVideo(); } catch (e) {} }
+  function musicDuck(on) { if (window.KJazz) KJazz.duck(on); YTB.duck = on; ytApplyVol(); }
+  ytLoad();   // 페이지 열 때 미리 불러 두면 B를 눌렀을 때 바로 나온다 (소리는 B를 눌러야 시작)
+  let lastSrc = "xmas";
+  function jukeSync() {
+    const kj = !!(window.KJazz && KJazz.on), on = kj || YTB.on, md = window.KJazz ? KJazz.mode : "xmas";
+    juke.classList.toggle("on", on); juke.querySelector(".play").textContent = on ? "❚❚" : "▶";
+    juke.querySelector(".vol").textContent = (YTB.on ? YTB.vol : Math.round((window.KJazz ? KJazz.volume : .5) * 100)) + "%";
+    const tt = juke.querySelectorAll(".tt b"), ti = YTB.on ? ["BREAK", "BGM"] : window.KJazz ? KJazz.title : ["XMAS", "JAZZ"]; tt[0].textContent = ti[0]; tt[1].textContent = ti[1];
+    const mb = bar.querySelector("[data-k=music]"); if (mb) mb.classList.toggle("on", kj && md === "xmas");
+    const cb = bar.querySelector("[data-k=calm]"); if (cb) cb.classList.toggle("on", YTB.on || (kj && md === "calm"));
+  }
+  function jukeVol(d) {
+    if (YTB.on) { YTB.vol = Math.max(0, Math.min(100, YTB.vol + Math.round(d * 100))); ytApplyVol(); }
+    else if (window.KJazz) KJazz.setVolume(Math.round((KJazz.volume + d) * 10) / 10);
+    jukeSync();
+  }
+  // 음악 켜기·끄기: want = "xmas"(재즈) | "calm"(막간 BGM). 같은 걸 다시 누르면 끈다
+  function music(want) {
+    const kj = !!(window.KJazz && KJazz.on), cur = YTB.on ? "calm" : kj ? KJazz.mode : null;
+    if (cur === want) { ytStop(); if (window.KJazz && KJazz.on) KJazz.stop(); jukeSync(); return toast("음악 끔"); }
+    lastSrc = want;
+    if (want === "calm" && !YTB.failed) ytPlay();
+    else { ytStop(); if (!window.KJazz) return; KJazz.setMode(want); if (!KJazz.on) KJazz.start(); }
+    jukeSync(); toast(want === "calm" ? "막간 BGM 켬" : "🎄 크리스마스 재즈 켬");
+  }
+  juke.querySelector(".play").onclick = e => { e.currentTarget.blur(); const on = YTB.on || (window.KJazz && KJazz.on); if (on) { ytStop(); if (window.KJazz && KJazz.on) KJazz.stop(); jukeSync(); toast("음악 끔"); } else music(lastSrc); };
   juke.querySelector(".dn").onclick = e => { e.currentTarget.blur(); jukeVol(-.1); };
   juke.querySelector(".up").onclick = e => { e.currentTarget.blur(); jukeVol(.1); };
   juke.querySelectorAll("button").forEach(b => b.tabIndex = -1);
@@ -653,13 +704,7 @@
     else if (k === "intro") setMode("intro");
     else if (k === "qa") { if (mode === "qa") { qf = (qf + 1) % FILTERS.length; clearSel(); renderQuestions(); updateLed(); } else setMode("qa"); }
     else if (k === "rand") { if (mode !== "intro") setMode("intro"); randomPick(); }
-    else if ((k === "music" || k === "calm") && window.KJazz) {
-      const want = k === "music" ? "xmas" : "calm";
-      let on;
-      if (KJazz.on && KJazz.mode === want) { KJazz.stop(); on = false; }
-      else { KJazz.setMode(want); if (!KJazz.on) KJazz.start(); on = true; }
-      jukeSync(); toast(on ? (want === "calm" ? "막간 BGM 켬" : "🎄 크리스마스 재즈 켬") : "음악 끔");
-    }
+    else if (k === "music" || k === "calm") music(k === "music" ? "xmas" : "calm");
     else if (k === "seat") toggleSeatPanel();
     else if (k === "net") toggleNet();
     else if (k === "map") location.href = "../map/" + (DEMO ? "?demo" : "");
@@ -669,7 +714,7 @@
     if (e.target && /TEXTAREA|INPUT/.test(e.target.tagName)) { if (e.key === "Escape") e.target.blur(); return; }
     if (e.key === "Escape") { if (netEl) toggleNet(); else if (seatP) toggleSeatPanel(); else if (qrEl) toggleQR(); else { stopRoll(); clearSel(); } }
     else if (e.key === "Enter") { e.preventDefault(); const b = card.querySelector('[data-a=done]'); if (b && !card.classList.contains("hidden")) b.click(); }
-    else if ((e.key === "[" || e.key === "]") && window.KJazz) { jukeVol(e.key === "]" ? .1 : -.1); }
+    else if (e.key === "[" || e.key === "]") { jukeVol(e.key === "]" ? .1 : -.1); }
     else ({ c: "qr", 1: "intro", 2: "qa", r: "rand", f: "fs", m: "music", b: "calm", g: "map", t: "seat", n: "net" })[e.key.toLowerCase()] && act(({ c: "qr", 1: "intro", 2: "qa", r: "rand", f: "fs", m: "music", b: "calm", g: "map", t: "seat", n: "net" })[e.key.toLowerCase()]);
   });
   let hideT; document.addEventListener("mousemove", () => { bar.classList.add("show"); clearTimeout(hideT); hideT = setTimeout(() => bar.classList.remove("show"), 2500); });
