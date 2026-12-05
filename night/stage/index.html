@@ -426,11 +426,20 @@
   function loadPlan() {
     let txt = null;
     const h = location.hash.match(/seats=([^&]+)/);
-    if (h) { try { txt = new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(h[1]).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))); localStorage.setItem(SEAT_KEY, txt); } catch (e) {} history.replaceState(null, "", location.pathname + location.search); }
+    let msg = "";
+    if (h) {
+      try { txt = new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(atob(decodeURIComponent(h[1]).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0))); } catch (e) { txt = null; }
+      if (txt != null && parsePlan(txt).tables.some(t => t.length)) { try { localStorage.setItem(SEAT_KEY, txt); } catch (e) {} }
+      else { txt = null; msg = "⚠️ 좌석표 링크가 잘렸습니다 · 링크 전체를 다시 복사하거나 T 키로 붙여넣기"; }
+      history.replaceState(null, "", location.pathname + location.search);
+    }
     if (txt == null) { try { txt = localStorage.getItem(SEAT_KEY); } catch (e) {} }
     plan = txt ? parsePlan(txt) : null; buildPlan();
-    return !!h;
+    if (h && !msg) msg = "좌석표 불러옴 · " + planMap.size + "명";
+    return msg;
   }
+  // 이미 열린 무대 탭 주소창에 링크를 붙여 넣으면 새로고침 없이 #만 바뀐다 → 그때도 불러온다
+  window.addEventListener("hashchange", () => { if (!/seats=/.test(location.hash)) return; const m = loadPlan(); reassignAll(true); if (typeof seatStat === "function") seatStat(); if (m) toast(m); });
   function markGuru(p) { const s = planSeatOf(p.name); p.guru = !!(s && s.planned && s.planned.guru); if (p.el) p.el.classList.toggle("guru", p.guru); }
   // 명찰: 좌석표에 있는데 아직 체크인 안 한 자리에 이름표를 세워 둔다
   let plates = [];
@@ -462,6 +471,7 @@
     renderPlates();
   }
   const imported = loadPlan();
+  if (imported) setTimeout(() => toast(imported), 1200);
 
   // 좌석표 판 (T)
   let seatP = null;
