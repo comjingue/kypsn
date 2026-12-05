@@ -103,6 +103,8 @@
       <div class="targets" data-pick="pos" data-one="1"></div>
       <label>관심 분야 <small>(여러 개 골라도 됩니다)</small></label>
       <div class="targets" data-pick="interest"></div>
+      <label>내 연구 주제 한 줄 <small>(있다면)</small></label>
+      <input id="iTopic" maxlength="50" placeholder="예: 액체금속 스트레인 센서로 척추 자세 측정">
       <label>10년 뒤 나는?</label>
       <div class="targets" data-pick="future" data-one="1"></div>
       <label>MBTI <small>(재미로)</small></label>
@@ -242,13 +244,13 @@
   function setPicks(me) { Object.keys(picks).forEach(k => { picks[k] = String(me[k] || "").split(", ").filter(Boolean);
     document.querySelectorAll('[data-pick="' + k + '"] button').forEach(b => b.classList.toggle("on", picks[k].includes(b.textContent))); }); }
 
-  function fillForm(me) { $("iName").value = me.name || ""; $("iRole").value = me.role || ""; $("iQuestion").value = me.question || ""; $("iMeet").value = me.meet || ""; $("iIfnot").value = me.ifnot || ""; setPicks(me); pvDraw(); }
+  function fillForm(me) { $("iName").value = me.name || ""; $("iRole").value = me.role || ""; $("iQuestion").value = me.question || ""; $("iMeet").value = me.meet || ""; $("iIfnot").value = me.ifnot || ""; $("iTopic").value = me.topic || ""; setPicks(me); pvDraw(); }
 
   function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2200); }
 
   $("fIntro").addEventListener("submit", async e => {
     e.preventDefault();
-    const me = { kind: "intro", cid: K.myId(), name: $("iName").value.trim(), role: $("iRole").value.trim(), question: $("iQuestion").value.trim(), meet: $("iMeet").value.trim(), ifnot: $("iIfnot").value.trim(),
+    const me = { kind: "intro", cid: K.myId(), name: $("iName").value.trim(), role: $("iRole").value.trim(), question: $("iQuestion").value.trim(), meet: $("iMeet").value.trim(), ifnot: $("iIfnot").value.trim(), topic: $("iTopic").value.trim(),
       sex: picks.sex.join(""), pos: picks.pos.join(", "), interest: picks.interest.join(", "), future: picks.future.join(", "), mbti: picks.mbti.join(", ") };
     if (!me.name || !me.role) { toast("이름과 소속·전공을 써 주세요"); return; }
     if ($("bIn").disabled) return;
