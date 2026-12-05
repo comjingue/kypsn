@@ -110,6 +110,13 @@
   .qr .tx h2 { font-size: 3.6cqw; margin: 1.2cqw 0 .6cqw; font-weight: 900; }
   .qr .tx p { font-size: 1.8cqw; color: #C9D3F0; margin: 0; line-height: 1.5; }
   .qr .tx .url { font-size: 2.2cqw; color: #fff; font-weight: 900; margin-top: 1.4cqw; }
+  /* 체크인 QR (오른쪽 위 창가, 늘 보임 · Q로 숨김) */
+  .cq { position: absolute; left: 73.2cqw; top: 1.9cqw; z-index: 950; background: rgba(8,12,28,.92); border: .15cqw solid #C8A45A; border-radius: .6cqw; padding: .6cqw .6cqw .5cqw; text-align: center; cursor: pointer; box-shadow: 0 .3cqw 0 rgba(0,0,0,.4); }
+  .cq.hidden { display: none; }
+  .cq .qb { background: #fff; padding: .45cqw; border-radius: .3cqw; }
+  .cq .qb img, .cq .qb canvas { width: 10.5cqw !important; height: 10.5cqw !important; image-rendering: pixelated; display: block; }
+  .cq .l1 { font-size: .95cqw; font-weight: 900; color: var(--gold); margin-top: .4cqw; }
+  .cq .l2 { font-size: .8cqw; font-weight: 700; color: #DCE4FF; }
   /* 재즈 상자 (왼쪽 아래, 늘 보임) */
   .juke { position: absolute; left: 1.2cqw; bottom: 4.8cqw; z-index: 1100; display: flex; align-items: center; gap: .6cqw; background: rgba(8,12,28,.9); border: .15cqw solid #C8A45A; border-radius: .5cqw; padding: .45cqw .7cqw; box-shadow: 0 .3cqw 0 rgba(0,0,0,.4); user-select: none; }
   .juke .eq { display: flex; align-items: flex-end; gap: .15cqw; height: 1.6cqw; width: 1.9cqw; }
@@ -699,8 +706,15 @@
     qrEl.onclick = toggleQR;
     try { new QRCode(qrEl.querySelector("#qrbox"), { text: CFG.joinLink, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { qrEl.querySelector("#qrbox").textContent = CFG.joinUrl; }
   }
+  // 늘 떠 있는 작은 체크인 QR (늦게 온 사람용). 누르면 큰 QR, Q로 숨기기/보이기
+  const cq = mk("div", "cq");
+  cq.innerHTML = '<div class="qb"></div><div class="l1">QR 체크인</div><div class="l2"></div>';
+  cq.querySelector(".l2").textContent = CFG.joinUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  cq.onclick = e => { e.stopPropagation(); toggleQR(); };
+  try { new QRCode(cq.querySelector(".qb"), { text: CFG.joinLink, width: 384, height: 384, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { cq.querySelector(".qb").textContent = CFG.joinUrl; }
   function act(k) {
     if (k === "qr") toggleQR();
+    else if (k === "cq") cq.classList.toggle("hidden");
     else if (k === "intro") setMode("intro");
     else if (k === "qa") { if (mode === "qa") { qf = (qf + 1) % FILTERS.length; clearSel(); renderQuestions(); updateLed(); } else setMode("qa"); }
     else if (k === "rand") { if (mode !== "intro") setMode("intro"); randomPick(); }
@@ -715,7 +729,7 @@
     if (e.key === "Escape") { if (netEl) toggleNet(); else if (seatP) toggleSeatPanel(); else if (qrEl) toggleQR(); else { stopRoll(); clearSel(); } }
     else if (e.key === "Enter") { e.preventDefault(); const b = card.querySelector('[data-a=done]'); if (b && !card.classList.contains("hidden")) b.click(); }
     else if (e.key === "[" || e.key === "]") { jukeVol(e.key === "]" ? .1 : -.1); }
-    else ({ c: "qr", 1: "intro", 2: "qa", r: "rand", f: "fs", m: "music", b: "calm", g: "map", t: "seat", n: "net" })[e.key.toLowerCase()] && act(({ c: "qr", 1: "intro", 2: "qa", r: "rand", f: "fs", m: "music", b: "calm", g: "map", t: "seat", n: "net" })[e.key.toLowerCase()]);
+    else ({ c: "qr", q: "cq", 1: "intro", 2: "qa", r: "rand", f: "fs", m: "music", b: "calm", g: "map", t: "seat", n: "net" })[e.key.toLowerCase()] && act(({ c: "qr", q: "cq", 1: "intro", 2: "qa", r: "rand", f: "fs", m: "music", b: "calm", g: "map", t: "seat", n: "net" })[e.key.toLowerCase()]);
   });
   let hideT; document.addEventListener("mousemove", () => { bar.classList.add("show"); clearTimeout(hideT); hideT = setTimeout(() => bar.classList.remove("show"), 2500); });
 
