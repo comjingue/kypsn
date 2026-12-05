@@ -159,6 +159,7 @@
 
     <a class="btn ghost hidden" id="openChat" target="_blank" rel="noopener">행사 오픈 채팅방 들어가기</a>
     <button class="btn ghost" id="bEdit" type="button">체크인 카드 고치기</button>
+    <button class="btn ghost" id="bReset" type="button">처음부터 다시 체크인 (다른 사람으로)</button>
   </section>
 
   <footer>한국젊은의사과학자네트워크(KYPSN) · kypsn.org</footer>
@@ -305,6 +306,15 @@
 
   $("bEdit").onclick = () => { fillForm(memMe || get(ME_KEY, {})); $("room").classList.add("hidden"); $("checkin").classList.remove("hidden"); $("bIn").textContent = "고친 내용 보내기"; };
   if (CFG.openChat) { const a = $("openChat"); a.href = CFG.openChat; a.classList.remove("hidden"); }
+
+  // 리셋: 이 휴대폰의 체크인·질문 기록과 사람 번호(cid)를 지우고 빈 체크인 화면으로
+  function wipe() { ["kypsn-night-me", "kypsn-night-myasks", "kypsn-night-cid"].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} }); }
+  function cleanUrl() { const p = new URLSearchParams(location.search); p.delete("reset"); const q = p.toString(); return location.pathname + (q ? "?" + q : ""); }
+  $("bReset").onclick = () => {
+    if (!confirm("이 휴대폰의 체크인 정보를 지우고 처음부터 다시 할까요?\n(무대에 이미 올라간 캐릭터는 그대로 남습니다)")) return;
+    wipe(); location.replace(cleanUrl());
+  };
+  if (new URLSearchParams(location.search).has("reset")) { wipe(); location.replace(cleanUrl()); return; }
 
   const saved = get(ME_KEY, null);
   if (saved) { memMe = saved; showRoom(saved); }
