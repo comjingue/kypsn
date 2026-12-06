@@ -52,18 +52,6 @@
 .bar b { text-align: right; color: var(--navy); }
 .ev-who .bar:first-of-type i::after { background: var(--gold); }
 
-/* 방명록 */
-.gb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-.gb-card { margin: 0; background: #fff; border: 1px solid var(--line); padding: 24px 22px 20px; display: flex; flex-direction: column; justify-content: space-between; min-height: 190px; }
-.gb-card q { font-size: 16.5px; line-height: 1.6; color: var(--navy-deep); quotes: "“" "”"; }
-.gb-card .by { margin-top: 18px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
-.gb-card.sample { border-style: dashed; background: #FCFCFD; }
-.gb-card.sample q { color: var(--muted); }
-.gb-how { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid rgba(255,255,255,.18); margin-top: 30px; }
-.gb-how div { padding: 18px 18px; border-right: 1px solid rgba(255,255,255,.18); font-size: 14px; line-height: 1.55; }
-.gb-how div:last-child { border-right: 0; }
-.gb-how b { display: block; color: var(--gold-soft); font-size: 12px; letter-spacing: .1em; margin-bottom: 6px; }
-
 /* 사진 */
 .gal-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .gal-tabs button { font: inherit; font-size: 14px; border: 1px solid var(--line); background: #fff; color: var(--navy); padding: 7px 14px; border-radius: 999px; cursor: pointer; }
@@ -98,21 +86,12 @@
 .ev-card.next { border-style: dashed; display: flex; align-items: center; justify-content: center; min-height: 300px; color: var(--muted); text-align: center; }
 
 @media (max-width: 1000px) {
-  .ev-sessions, .ev-qa, .gb-grid, .ev-who { grid-template-columns: 1fr 1fr; }
-  .ev-stats, .gb-how { grid-template-columns: 1fr 1fr; }
-  .gb-how div:nth-child(2) { border-right: 0; }
+  .ev-sessions, .ev-qa, .ev-who { grid-template-columns: 1fr 1fr; }
+  .ev-stats { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
   .ev-hero { min-height: 480px; }
-  .ev-sessions, .ev-qa, .gb-grid, .ev-who, .ev-list { grid-template-columns: 1fr; }
+  .ev-sessions, .ev-qa, .ev-who, .ev-list { grid-template-columns: 1fr; }
   .gallery { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .gb-how { grid-template-columns: 1fr; }
-  .gb-how div { border-right: 0; border-bottom: 1px solid rgba(255,255,255,.18); }
-  .gb-how div:last-child { border-bottom: 0; }
   .ev-stat b { font-size: 30px; }
 }
-
-/* 방명록 비었을 때 */
-.gb-empty { border: 1.5px dashed rgba(255,255,255,.35); padding: 26px 24px; font-size: 15.5px; line-height: 1.7; color: #dfe3ea; }
-.gb-empty b { display: block; color: #fff; font-size: 18px; margin-bottom: 6px; }
-.gb-empty a { color: var(--gold-soft); border-bottom: 1px solid var(--gold-soft); text-decoration: none; }

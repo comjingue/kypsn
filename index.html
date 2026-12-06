@@ -27,7 +27,7 @@
         <a href="membership/">회원</a>
         <a href="contact/">연락처</a>
       </div>
-      <a class="nav-cta" href="/events/2026-12-05/">12/5 행사 기록 →</a>
+      <a class="nav-cta" href="/events/2026-12-05/" data-cta="nav-archive">12/5 행사 기록 →</a>
       <button class="menu-btn" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="m-menu"><span></span></button>
     </div>
   </nav>
@@ -41,7 +41,7 @@
     <a class="btn" href="/events/2026-12-05/">12/5 행사 기록 <span class="arr">→</span></a>
   </div>
 
-  <header class="hero" id="top">
+  <header class="hero" id="top" data-sec="hero">
     <svg class="hero-grid" aria-hidden="true" width="100%" height="100%">
       <defs><pattern id="g" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="rgba(255,255,255,.06)"/></pattern></defs>
       <rect width="100%" height="100%" fill="url(#g)"/>
@@ -66,14 +66,14 @@
         <div class="ticket-cut"></div>
         <div class="ticket-foot">
           <span class="dday">행사 기록 · 사진 공개</span>
-          <a class="btn light" href="events/2026-12-05/">행사 기록 <span class="arr">→</span></a>
+          <a class="btn light" href="events/2026-12-05/" data-cta="home-ticket">행사 기록 <span class="arr">→</span></a>
         </div>
       </aside>
     </div>
   </header>
 
   <main>
-    <section class="path">
+    <section class="path" data-sec="why">
       <div class="container">
         <div class="sec-head">
           <div class="reveal">
@@ -99,7 +99,7 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" data-sec="explore">
       <div class="container">
         <div class="sec-head">
           <div class="reveal"><div class="eyebrow">Explore</div><h2 class="h-section">KYPSN 둘러보기</h2></div>
@@ -114,7 +114,7 @@
       </div>
     </section>
 
-    <section class="apply-band" aria-label="행사 기록">
+    <section class="apply-band" aria-label="행사 기록" data-sec="archive">
       <div class="container apply-inner reveal">
         <div>
           <small>DEC 5 · 2026 · 명동</small>
@@ -122,8 +122,43 @@
           <p>KYPSN 출범식 · 강연 · 패널 토론 · 네트워킹 · 무대 질문과 현장 사진을 정리했습니다</p>
         </div>
         <div class="apply-actions">
-          <a class="btn light" href="events/2026-12-05/">행사 기록 보기 <span class="arr">→</span></a>
+          <a class="btn light" href="events/2026-12-05/" data-cta="home-archive">행사 기록 보기 <span class="arr">→</span></a>
         </div>
+      </div>
+    </section>
+
+    <section class="sub-band" id="subscribe" data-sec="subscribe" aria-label="KYPSN 소식 받기">
+      <div class="container sub-inner">
+        <div class="sub-copy reveal">
+          <small>NEWSLETTER</small>
+          <h2>KYPSN 소식을<br>메일로 받아 보세요</h2>
+          <p>다음 행사 안내, 선배 인터뷰, 의사과학자 지원 프로그램 소식을 한 달에 한 번 안팎으로 보내 드립니다. 언제든 취소할 수 있습니다.</p>
+          <a class="sub-more" href="membership/">회원 가입 안내 보기 →</a>
+        </div>
+        <form class="sub-form reveal d1" data-sub-form data-cta="subscribe-home" data-source="subscribe-home" novalidate>
+          <label class="sub-field"><span>이메일 <b>*</b></span><input type="email" name="email" required autocomplete="email" placeholder="name@example.com"></label>
+          <div class="sub-row">
+            <label class="sub-field"><span>이름 (선택)</span><input type="text" name="name" maxlength="40" autocomplete="name"></label>
+            <label class="sub-field"><span>소속 (선택)</span>
+              <select name="role">
+                <option value="">선택 안 함</option>
+                <option>의대생·의전원생</option>
+                <option>전공의·전임의</option>
+                <option>의사</option>
+                <option>박사과정·연구원</option>
+                <option>교수·PI</option>
+                <option>산업·투자</option>
+                <option>기타</option>
+              </select>
+            </label>
+          </div>
+          <label class="sub-hp" aria-hidden="true">웹사이트<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          <label class="sub-consent"><input type="checkbox" name="consent" required>
+            <span>개인정보 수집·이용에 동의합니다. <small>목적: KYPSN 뉴스레터·행사 안내 / 항목: 이메일·이름·소속 / 보유: 구독 취소 시까지 / 취소: office@kypsn.org로 메일. 동의하지 않으면 구독할 수 없습니다.</small></span>
+          </label>
+          <button class="btn light" type="submit">소식 받기 <span class="arr">→</span></button>
+          <p class="sub-msg" role="status" aria-live="polite"></p>
+        </form>
       </div>
     </section>
   </main>
@@ -136,10 +171,12 @@
         <div>고유번호 205-82-74971 · 대표 이진규</div>
         <div><a href="mailto:office@kypsn.org">office@kypsn.org</a></div>
         <nav class="footer-nav" aria-label="하단 메뉴"><a href="about/">소개</a><a href="programs/">프로그램</a><a href="events/">행사 기록</a><a href="membership/">회원</a><a href="contact/">연락처</a></nav>
+        <div class="footer-note">이 사이트는 쿠키 없이 익명 방문 통계(스크롤·클릭)만 모읍니다. IP·이름은 저장하지 않습니다.</div>
       </div>
     </div>
   </footer>
   <script src="assets/site.js"></script>
+  <script src="/assets/track.js?v=1" data-endpoint="https://kypsn-chat.kypsn-chat.workers.dev" defer></script>
   <script src="/assets/kypsn-chat.js?v=1" data-endpoint="https://kypsn-chat.kypsn-chat.workers.dev" defer></script>
 </body>
 </html>
