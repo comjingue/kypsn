@@ -367,6 +367,23 @@ img { display: block; max-width: 100%; }
   .sub-row { grid-template-columns: 1fr; }
   .sub-form .btn { justify-self: stretch; justify-content: center; }
 }
+/* 언론 보도 */
+.press-list { display: grid; gap: 12px; }
+.press { display: flex; align-items: center; gap: 18px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); color: var(--ink); text-decoration: none; transition: border-color .2s, box-shadow .2s; }
+.press:hover { border-color: var(--navy); box-shadow: 0 6px 20px rgba(15,24,56,.08); }
+.press .src { flex: none; width: 120px; }
+.press .src b { display: block; color: var(--navy); font-size: 14px; font-weight: 800; }
+.press .src small { color: var(--muted); font-size: 12.5px; }
+.press .tt { flex: 1; }
+.press .tt em { display: block; margin-bottom: 3px; color: var(--gold); font-size: 11px; font-style: normal; font-weight: 700; letter-spacing: .12em; }
+.press .tt span { font-size: 16px; font-weight: 700; line-height: 1.45; letter-spacing: -.01em; }
+.press .arr { flex: none; color: var(--muted); font-size: 18px; }
+@media (max-width: 640px) {
+  .press { flex-wrap: wrap; gap: 6px 12px; padding: 16px; }
+  .press .src { width: auto; display: flex; gap: 8px; align-items: baseline; }
+  .press .tt { flex-basis: 100%; order: 3; }
+  .press .arr { margin-left: auto; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
