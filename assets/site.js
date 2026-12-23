@@ -23,6 +23,14 @@
     else if (days === 0) dday.textContent = 'D-DAY · 오늘 18:00';
   }
 
+  // 구독 배너: 구독 칸으로 내려간 뒤 이메일 칸에 커서를 둔다
+  document.querySelectorAll('[data-focus-sub]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var input = document.querySelector('#subscribe input[type=email]');
+      if (input) setTimeout(function () { input.focus({ preventScroll: true }); }, 700);
+    });
+  });
+
   var items = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
